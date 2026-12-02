@@ -1,0 +1,13 @@
+apiVersion: gravitee.io/v1alpha1
+kind: AMDomainUser
+metadata:
+  name: ada
+spec:
+  domainRef:
+    name: acme-hotels
+    namespace: default
+  username: ada
+  email: ada@acme-hotels.example
+  firstName: Ada
+  lastName: Lovelace
+  password: "[[ secret `ada/password` ]]"

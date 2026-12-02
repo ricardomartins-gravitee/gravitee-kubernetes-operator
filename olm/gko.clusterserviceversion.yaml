@@ -944,6 +944,201 @@ spec:
             description: Latest observed conditions.
             x-descriptors:
               - urn:alm:descriptor:io.kubernetes.conditions
+      # --- CatalogModel ---
+      - name: catalogmodels.gravitee.io
+        version: v1alpha1
+        kind: CatalogModel
+        displayName: CatalogModel
+        description: >-
+          A model in the Gravitee AI catalog. The Automation API has no kind for it, so the operator reconciles it on the Agent Management module.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- CatalogCredential ---
+      - name: catalogcredentials.gravitee.io
+        version: v1alpha1
+        kind: CatalogCredential
+        displayName: CatalogCredential
+        description: >-
+          A credential in the Agent Management vault. The secret is written and never read back.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- AimProvider ---
+      - name: aimproviders.gravitee.io
+        version: v1alpha1
+        kind: AimProvider
+        displayName: AimProvider
+        description: >-
+          An AI provider in the Agent Management catalog, with the models it declares.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- CatalogKnowledge ---
+      - name: catalogknowledges.gravitee.io
+        version: v1alpha1
+        kind: CatalogKnowledge
+        displayName: CatalogKnowledge
+        description: >-
+          An inline knowledge document in the Agent Management catalog.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- CatalogAgent ---
+      - name: catalogagents.gravitee.io
+        version: v1alpha1
+        kind: CatalogAgent
+        displayName: CatalogAgent
+        description: >-
+          An agent in the Agent Management catalog, with an optional link to an Access Management application.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- CatalogSkill ---
+      - name: catalogskills.gravitee.io
+        version: v1alpha1
+        kind: CatalogSkill
+        displayName: CatalogSkill
+        description: >-
+          A skill uploaded to the Agent Management catalog as a zip of its files. A change deletes the skill and uploads it again.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- AiWorkspace ---
+      - name: aiworkspaces.gravitee.io
+        version: v1alpha1
+        kind: AiWorkspace
+        displayName: AiWorkspace
+        description: >-
+          An AI workspace in Agent Management, with its default budget and any further budgets.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- Guardrail ---
+      - name: guardrails.gravitee.io
+        version: v1alpha1
+        kind: Guardrail
+        displayName: Guardrail
+        description: >-
+          A guardrail deployed in Agent Management and attached to LLM proxies.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- ApprovalRule ---
+      - name: approvalrules.gravitee.io
+        version: v1alpha1
+        kind: ApprovalRule
+        displayName: ApprovalRule
+        description: >-
+          An approval rule in Agent Management. Fields that differ by platform version are sent as written in rule.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- AimDashboard ---
+      - name: aimdashboards.gravitee.io
+        version: v1alpha1
+        kind: AimDashboard
+        displayName: AimDashboard
+        description: >-
+          A dashboard in Agent Management observability.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- LlmProxyCatalog ---
+      - name: llmproxycatalogs.gravitee.io
+        version: v1alpha1
+        kind: LlmProxyCatalog
+        displayName: LlmProxyCatalog
+        description: >-
+          The catalog providers of an LLM proxy. They are written on the Agent Management module after the API exists, then the API is deployed.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- AimAccessLink ---
+      - name: aimaccesslinks.gravitee.io
+        version: v1alpha1
+        kind: AimAccessLink
+        displayName: AimAccessLink
+        description: >-
+          The link from Agent Management to one Access Management domain. Deleting the resource leaves the link in place: Gamma has no API that removes it.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- AMDomainUser ---
+      - name: amdomainusers.gravitee.io
+        version: v1alpha1
+        kind: AMDomainUser
+        displayName: AMDomainUser
+        description: >-
+          A user of an Access Management security domain. The password is sent only when the user is created.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
+
+      # --- AMProtectedResource ---
+      - name: amprotectedresources.gravitee.io
+        version: v1alpha1
+        kind: AMProtectedResource
+        displayName: AMProtectedResource
+        description: >-
+          A protected resource of an Access Management security domain, found by its client id. The client secret is written and not stored in status.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
       # --- McpProxy ---
       - name: mcpproxies.gravitee.io
         version: v1alpha1

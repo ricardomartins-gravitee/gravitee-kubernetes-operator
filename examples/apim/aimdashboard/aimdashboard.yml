@@ -1,0 +1,11 @@
+apiVersion: gravitee.io/v1alpha1
+kind: AimDashboard
+metadata:
+  name: desk
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  dashboardId: acme-desk
+  title: Desk
+  widgets: []

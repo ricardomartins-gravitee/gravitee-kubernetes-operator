@@ -72,6 +72,54 @@ func AssertNoContextRef(ctx context.Context, mCtx core.ContextObject) error {
 		return err
 	}
 
+	if err := assertNoCatalogModels(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogCredentials(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAimProviders(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogKnowledges(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogAgents(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogSkills(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAiWorkspaces(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoGuardrails(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoApprovalRules(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAimDashboards(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoLlmProxyCatalogs(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAimAccessLinks(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
 	if err := assertNoMcpProxies(ctx, ctxRef, mCtx.GetName()); err != nil {
 		return err
 	}

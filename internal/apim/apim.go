@@ -44,6 +44,7 @@ type APIM struct {
 	PortalThemes        *service.PortalThemes
 	CatalogMcpServers   *service.CatalogMcpServers
 	CatalogModelSources *service.CatalogModelSources
+	Aim                 *service.Aim
 	McpProxies          *service.McpProxies
 	AuthzPdps           *service.AuthzPdps
 	AuthzSchemas        *service.AuthzSchemas
@@ -102,6 +103,7 @@ func FromContext(ctx context.Context, context core.ContextObject, parentNs strin
 		PortalThemes:        service.NewPortalThemes(c),
 		CatalogMcpServers:   service.NewCatalogMcpServers(c),
 		CatalogModelSources: service.NewCatalogModelSources(c),
+		Aim:                 service.NewAim(c),
 		McpProxies:          service.NewMcpProxies(c),
 		AuthzPdps:           service.NewAuthzPdps(c),
 		AuthzSchemas:        service.NewAuthzSchemas(c),

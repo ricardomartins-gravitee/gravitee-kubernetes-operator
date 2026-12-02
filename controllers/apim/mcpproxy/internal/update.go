@@ -60,5 +60,8 @@ func CreateOrUpdate(ctx context.Context, proxy *v1alpha1.McpProxy) error {
 	proxy.Status.State = state.State
 	proxy.Status.Tools = state.ToolsStatus()
 
+	if err := apimClient.McpProxies.ApplyGamma(proxy); err != nil {
+		return gerrors.NewControlPlaneError(err)
+	}
 	return nil
 }

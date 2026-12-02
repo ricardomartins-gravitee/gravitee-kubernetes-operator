@@ -1,0 +1,16 @@
+apiVersion: gravitee.io/v1alpha1
+kind: AimAccessLink
+metadata:
+  name: acme-hotels
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  domainRef:
+    name: acme-hotels
+    namespace: default
+  baseUrl: http://am:8093/management
+  gatewayUrl: http://am-gateway:8092
+  tokenSecretRef:
+    name: gamma-am
+    namespace: default

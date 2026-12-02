@@ -68,6 +68,29 @@ func (svc *McpProxies) createOrUpdate(
 	return state, nil
 }
 
+// ApplyGamma writes the fields the Automation API refuses on the proxy payload:
+// protocol versions and the human-approval switch. Both are calls on the Agent Management module.
+func (svc *McpProxies) ApplyGamma(proxy *v1alpha1.McpProxy) error {
+	if proxy.Status.ID == "" {
+		return nil
+	}
+	if len(proxy.Spec.SupportedProtocolVersions) > 0 {
+		url := svc.GammaAimTarget("mcp-proxies").WithPath(proxy.Status.ID, "protocol-versions")
+		body := map[string]any{"supportedProtocolVersions": proxy.Spec.SupportedProtocolVersions}
+		if err := svc.HTTP.Put(url.String(), body, nil); err != nil {
+			return err
+		}
+	}
+	if proxy.Spec.HumanApproval != nil {
+		url := svc.GammaAimTarget("mcp-proxies").WithPath(proxy.Status.ID, "human-approval")
+		body := map[string]any{"enabled": *proxy.Spec.HumanApproval}
+		if err := svc.HTTP.Put(url.String(), body, nil); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (svc *McpProxies) Delete(proxy *v1alpha1.McpProxy) error {
 	hrid := refs.NewNamespacedNameFromObject(proxy).HRID()
 	url := svc.AutomationTarget(mcpProxiesPath).WithPath(hrid)

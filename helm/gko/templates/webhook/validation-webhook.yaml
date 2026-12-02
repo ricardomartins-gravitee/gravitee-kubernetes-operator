@@ -829,6 +829,523 @@ webhooks:
     timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
     admissionReviewVersions:
       - v1
+  - name: v1alpha1.gravitee.io.catalogmodel
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-catalogmodel
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'catalogmodels'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.catalogcredential
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-catalogcredential
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'catalogcredentials'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.aimprovider
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-aimprovider
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'aimproviders'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.catalogknowledge
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-catalogknowledge
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'catalogknowledges'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.catalogagent
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-catalogagent
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'catalogagents'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.catalogskill
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-catalogskill
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'catalogskills'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.aiworkspace
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-aiworkspace
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'aiworkspaces'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.guardrail
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-guardrail
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'guardrails'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.approvalrule
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-approvalrule
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'approvalrules'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.aimdashboard
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-aimdashboard
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'aimdashboards'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.llmproxycatalog
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-llmproxycatalog
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'llmproxycatalogs'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.aimaccesslink
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-aimaccesslink
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'aimaccesslinks'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.amdomainuser
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-amdomainuser
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'amdomainusers'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
+
+  - name: v1alpha1.gravitee.io.amprotectedresource
+    clientConfig:
+      service:
+        namespace: {{ .Release.Namespace }}
+        name: {{ .Values.manager.webhook.service.name }}
+        path: /validate-gravitee-io-v1alpha1-amprotectedresource
+        port: {{ .Values.manager.webhook.service.port }}
+    rules:
+      - operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+        apiGroups:
+          - gravitee.io
+        apiVersions:
+          - v1alpha1
+        resources:
+          - 'amprotectedresources'
+        scope: '*'
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    {{ if .Values.manager.webhook.configuration.useAutoUniqueNames }}
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: "In"
+          values:
+            - {{ .Release.Namespace }}
+    {{ else }}
+    namespaceSelector: {}
+    {{ end }}
+    objectSelector: {}
+    sideEffects: None
+    timeoutSeconds: {{ include "gko.WebhookTimeoutSeconds" . }}
+    admissionReviewVersions:
+      - v1
   - name: v1alpha1.gravitee.io.mcpproxy
     clientConfig:
       service:

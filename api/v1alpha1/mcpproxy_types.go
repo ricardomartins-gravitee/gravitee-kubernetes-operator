@@ -43,6 +43,14 @@ type McpProxySpec struct {
 	mcpproxy.Type `json:",inline"`
 	// Reference to a ManagementContext that determines which APIM instance this proxy is created in.
 	Context *refs.NamespacedName `json:"contextRef,omitempty"`
+	// SupportedProtocolVersions is written to Agent Management after the proxy exists.
+	// The Automation API refuses unknown properties, so this is not part of that payload.
+	// +kubebuilder:validation:Optional
+	SupportedProtocolVersions []string `json:"supportedProtocolVersions,omitempty"`
+	// HumanApproval turns the human-approval switch in Agent Management.
+	// A hold window stays a flow on the API, in spec.flows.
+	// +kubebuilder:validation:Optional
+	HumanApproval *bool `json:"humanApproval,omitempty"`
 }
 
 func (spec *McpProxySpec) Hash() string {

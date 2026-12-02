@@ -1,0 +1,17 @@
+apiVersion: gravitee.io/v1alpha1
+kind: AMProtectedResource
+metadata:
+  name: hotel-booking
+spec:
+  domainRef:
+    name: acme-hotels
+    namespace: default
+  name: Hotel Booking
+  type: MCP_SERVER
+  clientId: hotel-booking
+  clientSecret: "[[ secret `hotel-booking/clientSecret` ]]"
+  resourceIdentifiers:
+    - https://mcp.acme-hotels.example
+  tools:
+    - key: search_rooms
+      scopes: [booking]

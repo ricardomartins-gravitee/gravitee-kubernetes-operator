@@ -1,0 +1,14 @@
+apiVersion: gravitee.io/v1alpha1
+kind: AiWorkspace
+metadata:
+  name: front-desk
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  name: Front desk
+  description: The desk team
+  defaultBudget:
+    name: Default
+    dollars: "5"
+    period: MONTHLY

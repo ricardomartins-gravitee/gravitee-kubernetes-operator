@@ -1,0 +1,13 @@
+apiVersion: gravitee.io/v1alpha1
+kind: CatalogModel
+metadata:
+  name: gemma
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  entityId: gemma4-12b
+  manualSource: manual
+  definition:
+    name: Gemma 4 12B
+    queryName: gemma4:12b

@@ -1,0 +1,22 @@
+apiVersion: gravitee.io/v1alpha1
+kind: LlmProxyCatalog
+metadata:
+  name: llm-gateway
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  apiRef:
+    name: llm-gateway
+    namespace: default
+  providers:
+    - sourceRef:
+        name: anthropic
+        namespace: default
+      credentials:
+        apiKey: "[[ secret `anthropic/apiKey` ]]"
+      models:
+        - modelRef:
+            name: claude
+            namespace: default
+          aliases: [fast]

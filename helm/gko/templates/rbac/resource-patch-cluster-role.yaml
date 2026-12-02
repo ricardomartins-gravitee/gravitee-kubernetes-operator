@@ -72,6 +72,20 @@ rules:
       - portalthemes.gravitee.io
       - catalogmcpservers.gravitee.io
       - catalogmodelsources.gravitee.io
+      - catalogmodels.gravitee.io
+      - catalogcredentials.gravitee.io
+      - aimproviders.gravitee.io
+      - catalogknowledges.gravitee.io
+      - catalogagents.gravitee.io
+      - catalogskills.gravitee.io
+      - aiworkspaces.gravitee.io
+      - guardrails.gravitee.io
+      - approvalrules.gravitee.io
+      - aimdashboards.gravitee.io
+      - llmproxycatalogs.gravitee.io
+      - aimaccesslinks.gravitee.io
+      - amdomainusers.gravitee.io
+      - amprotectedresources.gravitee.io
       - mcpproxies.gravitee.io
       - authzpdps.gravitee.io
       - authzschemas.gravitee.io

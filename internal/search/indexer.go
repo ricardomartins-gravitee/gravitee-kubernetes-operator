@@ -151,6 +151,52 @@ func InitCache(ctx context.Context, cache cache.Cache) error {
 		indexCatalogMcpServerManagementContexts))
 	collect(newIndexer(ctx, cache, &v1alpha1.CatalogModelSource{}, CatalogModelSourceContextField,
 		indexCatalogModelSourceManagementContexts))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogModel{}, CatalogModelContextField,
+		indexCatalogModelContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogModel{}, CatalogModelSourceField,
+		indexCatalogModelSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogCredential{}, CatalogCredentialContextField,
+		indexCatalogCredentialContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimProvider{}, AimProviderContextField,
+		indexAimProviderContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimProvider{}, AimProviderCredentialField,
+		indexAimProviderCredential))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogKnowledge{}, CatalogKnowledgeContextField,
+		indexCatalogKnowledgeContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogKnowledge{}, CatalogKnowledgeSourceField,
+		indexCatalogKnowledgeSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogAgent{}, CatalogAgentContextField,
+		indexCatalogAgentContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogAgent{}, CatalogAgentSourceField,
+		indexCatalogAgentSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogSkill{}, CatalogSkillContextField,
+		indexCatalogSkillContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AiWorkspace{}, AiWorkspaceContextField,
+		indexAiWorkspaceContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.Guardrail{}, GuardrailContextField,
+		indexGuardrailContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.Guardrail{}, GuardrailProxyField,
+		indexGuardrailProxy))
+	collect(newIndexer(ctx, cache, &v1alpha1.ApprovalRule{}, ApprovalRuleContextField,
+		indexApprovalRuleContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimDashboard{}, AimDashboardContextField,
+		indexAimDashboardContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogContextField,
+		indexLlmProxyCatalogContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogAPIField,
+		indexLlmProxyCatalogAPI))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogSourceField,
+		indexLlmProxyCatalogSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogModelField,
+		indexLlmProxyCatalogModel))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimAccessLink{}, AimAccessLinkContextField,
+		indexAimAccessLinkContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimAccessLink{}, AimAccessLinkDomainField,
+		indexAimAccessLinkDomain))
+	collect(newIndexer(ctx, cache, &v1alpha1.AMDomainUser{}, AMDomainUserDomainField,
+		indexAMDomainUserDomain))
+	collect(newIndexer(ctx, cache, &v1alpha1.AMProtectedResource{}, AMProtectedResourceDomainField,
+		indexAMProtectedResourceDomain))
 	collect(newIndexer(ctx, cache, &v1alpha1.McpProxy{}, McpProxyContextField,
 		indexMcpProxyManagementContexts))
 	collect(newIndexer(ctx, cache, &v1alpha1.McpProxy{}, McpProxyCatalogMcpServerField,

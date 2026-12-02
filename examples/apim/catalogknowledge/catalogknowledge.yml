@@ -1,0 +1,12 @@
+apiVersion: gravitee.io/v1alpha1
+kind: CatalogKnowledge
+metadata:
+  name: house-rules
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  entityId: house-rules
+  manualSource: manual
+  name: House rules
+  content: Check out is at 11.
