@@ -39,6 +39,8 @@ type URLs struct {
 	EnvV1      *http.URL
 	EnvV2      *http.URL
 	Automation *http.URL
+	// GammaAim is the Agent Management module. Kinds the Automation API does not serve are reconciled here.
+	GammaAim *http.URL
 }
 
 // EnvV1Target returns a new URL with the given path appended to the environment URL.
@@ -61,6 +63,11 @@ func (client *Client) AutomationTarget(path string) *http.URL {
 	return client.URLs.Automation.WithPath(path)
 }
 
+// GammaAimTarget returns a new URL with the given path appended to the Agent Management module.
+func (client *Client) GammaAimTarget(path string) *http.URL {
+	return client.URLs.GammaAim.WithPath(path)
+}
+
 // NewURLs returns a new URLs instance for the given base URL
 // with Org path initialized from the given orgID and Env path initialized from the given envID.
 func NewURLs(baseUrl, managementPath, automationPath string, orgID, envID string) (*URLs, error) {
@@ -76,6 +83,8 @@ func NewURLs(baseUrl, managementPath, automationPath string, orgID, envID string
 	envV2 := root.WithPath("v2").WithPath(orgPath, orgID).WithPath(envPath, envID)
 
 	auto := base.WithPath(automationPath).WithPath(orgPath, orgID).WithPath(envPath, envID)
+	// Gamma is served on the same host as the management API, beside /management and /automation.
+	gammaAim := base.WithPath("/gamma").WithPath(orgPath, orgID).WithPath(envPath, envID).WithPath("modules", "aim")
 
-	return &URLs{org, envV1, envV2, auto}, nil
+	return &URLs{org, envV1, envV2, auto, gammaAim}, nil
 }

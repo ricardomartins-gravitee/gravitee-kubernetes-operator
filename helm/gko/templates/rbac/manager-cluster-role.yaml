@@ -613,6 +613,28 @@ rules:
   - apiGroups:
       - gravitee.io
     resources:
+      - catalogmodelsources
+    verbs:
+      - get
+      - list
+      - update
+      - watch
+  - apiGroups:
+      - gravitee.io
+    resources:
+      - catalogmodelsources/finalizers
+    verbs:
+      - update
+  - apiGroups:
+      - gravitee.io
+    resources:
+      - catalogmodelsources/status
+    verbs:
+      - get
+      - update
+  - apiGroups:
+      - gravitee.io
+    resources:
       - mcpproxies
     verbs:
       - get

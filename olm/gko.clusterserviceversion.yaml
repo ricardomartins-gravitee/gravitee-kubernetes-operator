@@ -930,6 +930,20 @@ spec:
             description: Latest observed conditions.
             x-descriptors:
               - urn:alm:descriptor:io.kubernetes.conditions
+      # --- CatalogModelSource ---
+      - name: catalogmodelsources.gravitee.io
+        version: v1alpha1
+        kind: CatalogModelSource
+        displayName: Catalog Model Source
+        description: >-
+          Registers a model source in the Gravitee AI catalog: where a family of
+          models is served, and how it is reached.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            description: Latest observed conditions.
+            x-descriptors:
+              - urn:alm:descriptor:io.kubernetes.conditions
       # --- McpProxy ---
       - name: mcpproxies.gravitee.io
         version: v1alpha1

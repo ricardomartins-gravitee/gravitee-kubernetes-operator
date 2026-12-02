@@ -47,6 +47,7 @@ func addKnownTypes(s *runtime.Scheme) error {
 		&AuthzPolicy{}, &AuthzPolicyList{},
 		&AuthzSchema{}, &AuthzSchemaList{},
 		&CatalogMcpServer{}, &CatalogMcpServerList{},
+		&CatalogModelSource{}, &CatalogModelSourceList{},
 		&McpProxy{}, &McpProxyList{},
 		&Dictionary{}, &DictionaryList{},
 		&Documentation{}, &DocumentationList{},

@@ -1,0 +1,15 @@
+apiVersion: gravitee.io/v1alpha1
+kind: CatalogModelSource
+metadata:
+  name: anthropic
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  name: Anthropic
+  kind: anthropic
+  baseUrl: https://api.anthropic.com
+  format: ANTHROPIC
+  auth:
+    type: API_KEY
+    headerName: x-api-key

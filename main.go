@@ -64,6 +64,7 @@ import (
 	authzPolicyAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/authzpolicy"
 	authzSchemaAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/authzschema"
 	catalogMcpServerAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogmcpserver"
+	catalogModelSourceAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogmodelsource"
 	dictAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/dictionary"
 	documentationAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/docs"
 	groupAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/group"
@@ -96,6 +97,7 @@ import (
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/authzpolicy"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/authzschema"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogmcpserver"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogmodelsource"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/dictionary"
 	documentation "github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/docs"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/group"
@@ -446,6 +448,16 @@ func registerAPIMAutomationAPIControllers(mgr manager.Manager) {
 		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogMcpServerList{}),
 	}).SetupWithManager(mgr); err != nil {
 		log.Global.Error(err, "Unable to create controller for catalog mcp servers")
+		os.Exit(1)
+	}
+
+	if err := (&catalogmodelsource.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("catalogmodelsource-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogModelSourceList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for catalog model sources")
 		os.Exit(1)
 	}
 
@@ -814,6 +826,9 @@ func setupAdmissionWebhooks(mgr manager.Manager) error {
 	}
 
 	if err := (catalogMcpServerAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+	if err := (catalogModelSourceAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
 		return err
 	}
 	if err := (mcpProxyAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {

@@ -71,6 +71,7 @@ rules:
       - documentations.gravitee.io
       - portalthemes.gravitee.io
       - catalogmcpservers.gravitee.io
+      - catalogmodelsources.gravitee.io
       - mcpproxies.gravitee.io
       - authzpdps.gravitee.io
       - authzschemas.gravitee.io

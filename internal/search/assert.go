@@ -68,6 +68,10 @@ func AssertNoContextRef(ctx context.Context, mCtx core.ContextObject) error {
 		return err
 	}
 
+	if err := assertNoCatalogModelSources(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
 	if err := assertNoMcpProxies(ctx, ctxRef, mCtx.GetName()); err != nil {
 		return err
 	}
@@ -387,6 +391,29 @@ func assertNoCatalogMcpServers(ctx context.Context, ctxRef refs.NamespacedName, 
 				"kubectl get catalogmcpservers.gravitee.io "+
 				kubectlCommand,
 			contextName, len(servers.Items), contextName,
+		)
+	}
+	return nil
+}
+
+func assertNoCatalogModelSources(ctx context.Context, ctxRef refs.NamespacedName, contextName string) error {
+	sources := &v1alpha1.CatalogModelSourceList{}
+	if err := FindByFieldReferencing(
+		ctx,
+		CatalogModelSourceContextField,
+		ctxRef,
+		sources,
+	); err != nil {
+		return err
+	}
+
+	if len(sources.Items) > 0 {
+		return fmt.Errorf(
+			"[%s] cannot be deleted because %d catalog model sources are relying on this context. "+
+				reviewMessage+
+				"kubectl get catalogmodelsources.gravitee.io "+
+				kubectlCommand,
+			contextName, len(sources.Items), contextName,
 		)
 	}
 	return nil
