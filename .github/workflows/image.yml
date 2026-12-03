@@ -108,6 +108,7 @@ jobs:
           push_or_keep "${dest}/gko-${base}.tgz"
           push_or_keep "${dest}/gko-${immutable}.tgz"
           helm registry logout ghcr.io
+          mkdir -p /tmp/public
           pulled=0
           for _ in 1 2 3 4 5 6; do
             if helm pull "oci://ghcr.io/${owner}/gko" --version "$base" --destination /tmp/public; then
