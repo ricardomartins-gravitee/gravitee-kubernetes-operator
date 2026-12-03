@@ -37,6 +37,10 @@ type LlmProxyCatalogProvider struct {
 	// Credentials are the key sent with the source, such as apiKey or bearer. They are not read back.
 	// +kubebuilder:validation:Optional
 	Credentials *utils.GenericStringMap `json:"credentials,omitempty"`
+	// Secondary marks the endpoint Gamma writes for this source as the failover endpoint.
+	// Gamma saves every endpoint as primary, so this is written on the API afterwards.
+	// +kubebuilder:validation:Optional
+	Secondary *bool `json:"secondary,omitempty"`
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinItems=1
 	Models []LlmProxyCatalogModel `json:"models"`
@@ -48,6 +52,9 @@ type LlmProxyCatalogModel struct {
 	ModelRef refs.NamespacedName `json:"modelRef"`
 	// +kubebuilder:validation:Optional
 	Aliases []string `json:"aliases,omitempty"`
+	// ParametersOverride is JSON text sent with the model, such as a reasoning effort.
+	// +kubebuilder:validation:Optional
+	ParametersOverride *string `json:"parametersOverride,omitempty"`
 }
 
 // LlmProxyCatalogSpec defines the desired state of an LLM proxy catalog.

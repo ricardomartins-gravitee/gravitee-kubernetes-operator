@@ -33,11 +33,12 @@ import (
 // domainAPI is the AM management API of one security domain. Users and protected resources
 // are not on the Automation API the rest of the operator uses.
 type domainAPI struct {
-	HTTP   *ghttp.Client
-	Base   string
-	OrgID  string
-	EnvID  string
-	Domain *v1alpha1.AMSecurityDomain
+	HTTP    *ghttp.Client
+	Base    string
+	OrgBase string
+	OrgID   string
+	EnvID   string
+	Domain  *v1alpha1.AMSecurityDomain
 }
 
 func openDomain(ctx context.Context, namespace string, domainRef *refs.NamespacedName) (*domainAPI, error) {
@@ -76,10 +77,103 @@ func openDomain(ctx context.Context, namespace string, domainRef *refs.Namespace
 	if err != nil {
 		return nil, err
 	}
-	base := strings.TrimRight(amContext.GetURL(), "/") + "/management/organizations/" +
-		url.PathEscape(amContext.GetOrgID()) + "/environments/" + url.PathEscape(amContext.GetEnvID()) +
+	orgBase := strings.TrimRight(amContext.GetURL(), "/") + "/management/organizations/" +
+		url.PathEscape(amContext.GetOrgID())
+	base := orgBase + "/environments/" + url.PathEscape(amContext.GetEnvID()) +
 		"/domains/" + url.PathEscape(domain.Status.Key)
-	return &domainAPI{HTTP: httpClient, Base: base, OrgID: amContext.GetOrgID(), EnvID: amContext.GetEnvID(), Domain: domain}, nil
+	return &domainAPI{
+		HTTP: httpClient, Base: base, OrgBase: orgBase,
+		OrgID: amContext.GetOrgID(), EnvID: amContext.GetEnvID(), Domain: domain,
+	}, nil
+}
+
+// ServiceAccountToken creates the organization service account when it is missing, gives it the
+// organization owner role, and returns a new personal access token. Gamma has no token of its own
+// yet, so any token this account already holds is replaced.
+func ServiceAccountToken(ctx context.Context, namespace string, domainRef *refs.NamespacedName, name string) (string, error) {
+	api, err := openDomain(ctx, namespace, domainRef)
+	if err != nil {
+		return "", err
+	}
+	rows, err := api.listAt(api.OrgBase+"/users", map[string]string{"q": name, "size": "50"})
+	if err != nil {
+		return "", err
+	}
+	var user map[string]any
+	for _, row := range rows {
+		if text(row["username"]) == name && row["serviceAccount"] == true {
+			user = row
+			break
+		}
+	}
+	if user == nil {
+		created := map[string]any{}
+		body := map[string]any{
+			"username": name, "serviceAccount": true, "firstName": "Gamma", "lastName": "Service account",
+		}
+		if err := api.HTTP.Post(api.OrgBase+"/users", body, &created); err != nil {
+			return "", err
+		}
+		user = created
+	}
+	userID := text(user["id"])
+	if userID == "" {
+		return "", fmt.Errorf("AM did not return an id for service account %s", name)
+	}
+	roles, err := api.listAt(api.OrgBase+"/roles", nil)
+	if err != nil {
+		return "", err
+	}
+	roleID := ""
+	for _, role := range roles {
+		if text(role["name"]) == "ORGANIZATION_OWNER" && text(role["assignableType"]) == "organization" {
+			roleID = text(role["id"])
+		}
+	}
+	if roleID == "" {
+		return "", fmt.Errorf("AM has no organization role ORGANIZATION_OWNER")
+	}
+	members := map[string]any{}
+	if err := api.HTTP.Get(api.OrgBase+"/members", &members); err != nil {
+		return "", err
+	}
+	held, _ := members["memberships"].([]any)
+	assigned := false
+	for _, item := range held {
+		row, _ := item.(map[string]any)
+		if text(row["memberId"]) == userID && text(row["roleId"]) == roleID {
+			assigned = true
+		}
+	}
+	if !assigned {
+		body := map[string]any{"memberId": userID, "memberType": "USER", "role": roleID}
+		if err := api.HTTP.Post(api.OrgBase+"/members", body, nil); err != nil {
+			return "", err
+		}
+	}
+	tokensURL := api.OrgBase + "/users/" + url.PathEscape(userID) + "/tokens"
+	var tokens []any
+	if err := api.HTTP.Get(tokensURL, &tokens); err != nil && !gerrors.IsNotFound(err) {
+		return "", err
+	}
+	for _, item := range tokens {
+		row, _ := item.(map[string]any)
+		if text(row["tokenId"]) == "" {
+			continue
+		}
+		if err := api.HTTP.Delete(tokensURL+"/"+url.PathEscape(text(row["tokenId"])), nil); err != nil && !gerrors.IsNotFound(err) {
+			return "", err
+		}
+	}
+	created := map[string]any{}
+	if err := api.HTTP.Post(tokensURL, map[string]any{"name": "gamma"}, &created); err != nil {
+		return "", err
+	}
+	token := text(created["token"])
+	if token == "" {
+		return "", fmt.Errorf("AM did not return a token for service account %s", name)
+	}
+	return token, nil
 }
 
 func bearerAuth(auth interface{ GetBearerToken() string }) *ghttp.Auth {
@@ -307,12 +401,19 @@ func DeleteProtectedResource(ctx context.Context, item *v1alpha1.AMProtectedReso
 }
 
 func (api *domainAPI) list(path string, query map[string]string) ([]map[string]any, error) {
+	return api.listAt(api.Base+path, query)
+}
+
+func (api *domainAPI) listAt(target string, query map[string]string) ([]map[string]any, error) {
 	values := url.Values{}
 	for key, value := range query {
 		values.Set(key, value)
 	}
+	if len(values) > 0 {
+		target += "?" + values.Encode()
+	}
 	var payload any
-	if err := api.HTTP.Get(api.Base+path+"?"+values.Encode(), &payload); err != nil {
+	if err := api.HTTP.Get(target, &payload); err != nil {
 		return nil, err
 	}
 	return rowsOf(payload), nil

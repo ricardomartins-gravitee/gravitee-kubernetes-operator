@@ -30,6 +30,59 @@ var _ core.Spec = &AiWorkspaceSpec{}
 var _ core.Status = &AiWorkspaceStatus{}
 var _ core.ConditionAware = &AiWorkspace{}
 
+// AiWorkspaceComponentModel is one model on a workspace endpoint, with the price the workspace charges.
+type AiWorkspaceComponentModel struct {
+	// +kubebuilder:validation:Required
+	Name string `json:"name"`
+	// +kubebuilder:validation:Optional
+	Aliases []string `json:"aliases,omitempty"`
+	// InputPrice is dollars per million input tokens.
+	// +kubebuilder:validation:Optional
+	InputPrice *string `json:"inputPrice,omitempty"`
+	// OutputPrice is dollars per million output tokens.
+	// +kubebuilder:validation:Optional
+	OutputPrice *string `json:"outputPrice,omitempty"`
+}
+
+// AiWorkspaceComponent is an endpoint the workspace calls, with the models it serves.
+type AiWorkspaceComponent struct {
+	// +kubebuilder:validation:Required
+	Name string `json:"name"`
+	// Provider is the wire provider, such as OPEN_AI_COMPATIBLE.
+	// +kubebuilder:validation:Required
+	Provider string `json:"provider"`
+	// Target is the endpoint address.
+	// +kubebuilder:validation:Required
+	Target string `json:"target"`
+	// PrefixPolicy defaults to PREFIXED_BOTH. NO_PREFIX serves the model under the name it is asked.
+	// +kubebuilder:validation:Optional
+	PrefixPolicy *string `json:"prefixPolicy,omitempty"`
+	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:MinItems=1
+	Models []AiWorkspaceComponentModel `json:"models"`
+}
+
+// AiWorkspaceMember is a platform user placed in one budget of the workspace.
+type AiWorkspaceMember struct {
+	// Source defaults to gravitee. A user of another source is only found, and skipped when optional.
+	// +kubebuilder:validation:Optional
+	Source *string `json:"source,omitempty"`
+	// +kubebuilder:validation:Required
+	SourceID string `json:"sourceId"`
+	// +kubebuilder:validation:Optional
+	FirstName *string `json:"firstName,omitempty"`
+	// +kubebuilder:validation:Optional
+	LastName *string `json:"lastName,omitempty"`
+	// +kubebuilder:validation:Optional
+	Email *string `json:"email,omitempty"`
+	// Budget is the budget name in this workspace.
+	// +kubebuilder:validation:Required
+	Budget string `json:"budget"`
+	// Optional skips a user the platform does not know, instead of failing the reconcile.
+	// +kubebuilder:validation:Optional
+	Optional *bool `json:"optional,omitempty"`
+}
+
 // AiWorkspaceBudget is a spend limit. Dollars are stored as millionths of a dollar.
 type AiWorkspaceBudget struct {
 	// +kubebuilder:validation:Optional
@@ -62,6 +115,15 @@ type AiWorkspaceSpec struct {
 	// Budgets are additional budgets, matched by name.
 	// +kubebuilder:validation:Optional
 	Budgets []AiWorkspaceBudget `json:"budgets,omitempty"`
+	// Components are the models the workspace serves, each with its own endpoint.
+	// +kubebuilder:validation:Optional
+	Components []AiWorkspaceComponent `json:"components,omitempty"`
+	// Analytics is what the gateway records for each call.
+	// +kubebuilder:validation:Optional
+	Analytics *utils.GenericStringMap `json:"analytics,omitempty"`
+	// Members are platform users, each placed in a budget of this workspace.
+	// +kubebuilder:validation:Optional
+	Members []AiWorkspaceMember `json:"members,omitempty"`
 	// Reference to a ManagementContext that determines which APIM instance this resource is reconciled in.
 	Context *refs.NamespacedName `json:"contextRef,omitempty"`
 }

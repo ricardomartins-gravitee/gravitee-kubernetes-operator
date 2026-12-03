@@ -20,6 +20,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -151,11 +152,20 @@ func (a *Aim) SyncCatalogAgent(ctx context.Context, item *v1alpha1.CatalogAgent)
 	if err != nil {
 		return "", err
 	}
+	definition := object(item.Spec.Definition)
+	origin := "CUSTOM"
+	if item.Spec.FromCard != nil && *item.Spec.FromCard {
+		parsed, err := a.parseCard(definition)
+		if err != nil {
+			return "", err
+		}
+		definition, origin = parsed, "AGENT_CARD"
+	}
 	body := map[string]any{
 		"sourceId":   sourceID,
 		"entityId":   item.Spec.EntityID,
-		"definition": object(item.Spec.Definition),
-		"origin":     "CUSTOM",
+		"definition": definition,
+		"origin":     origin,
 	}
 	if item.Spec.Origin != nil && *item.Spec.Origin != "" {
 		body["origin"] = *item.Spec.Origin
@@ -172,7 +182,11 @@ func (a *Aim) SyncCatalogAgent(ctx context.Context, item *v1alpha1.CatalogAgent)
 	if err != nil {
 		return "", err
 	}
-	if err := a.linkAgent(ctx, item, id); err != nil {
+	appID, err := a.linkAgent(ctx, item, id)
+	if err != nil {
+		return "", err
+	}
+	if err := a.grantAccess(ctx, item, appID); err != nil {
 		return "", err
 	}
 	return id, nil
@@ -251,7 +265,10 @@ func (a *Aim) SyncAiWorkspace(item *v1alpha1.AiWorkspace) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return id, a.syncBudgets(id, item.Spec.Budgets)
+		if err := a.syncBudgets(id, item.Spec.Budgets); err != nil {
+			return "", err
+		}
+		return id, a.syncWorkspaceRest(id, item)
 	}
 	id := idOf(current)
 	body := map[string]any{"name": item.Spec.Name, "version": version, "tags": item.Spec.Tags}
@@ -264,7 +281,10 @@ func (a *Aim) SyncAiWorkspace(item *v1alpha1.AiWorkspace) (string, error) {
 	if _, err := a.put(a.GammaAimTarget, "ai-workspaces", id, body); err != nil {
 		return "", err
 	}
-	return id, a.syncBudgets(id, item.Spec.Budgets)
+	if err := a.syncBudgets(id, item.Spec.Budgets); err != nil {
+		return "", err
+	}
+	return id, a.syncWorkspaceRest(id, item)
 }
 
 func (a *Aim) syncBudgets(id string, budgets []v1alpha1.AiWorkspaceBudget) error {
@@ -297,6 +317,217 @@ func (a *Aim) syncBudgets(id string, budgets []v1alpha1.AiWorkspaceBudget) error
 		}
 	}
 	return nil
+}
+
+func (a *Aim) syncWorkspaceRest(id string, item *v1alpha1.AiWorkspace) error {
+	if err := a.syncComponents(id, item.Spec.Components); err != nil {
+		return err
+	}
+	if item.Spec.Analytics != nil {
+		url := a.GammaAimTarget("ai-workspaces").WithPath(id, "analytics").String()
+		if err := a.HTTP.Put(url, map[string]any{"analytics": object(item.Spec.Analytics)}, nil); err != nil {
+			return err
+		}
+	}
+	return a.syncMembers(id, item)
+}
+
+func (a *Aim) syncComponents(id string, components []v1alpha1.AiWorkspaceComponent) error {
+	if len(components) == 0 {
+		return nil
+	}
+	path := "ai-workspaces/" + id + "/models"
+	live, err := a.list(a.GammaAimTarget, path, nil)
+	if err != nil {
+		return err
+	}
+	for _, component := range components {
+		wanted, err := componentBody(component)
+		if err != nil {
+			return err
+		}
+		var found map[string]any
+		for _, row := range live {
+			if text(row["name"]) == component.Name {
+				found = row
+				break
+			}
+		}
+		if found != nil {
+			continue
+		}
+		url := a.GammaAimTarget(path + "/_bulk").String()
+		if err := a.HTTP.Post(url, []any{wanted}, nil); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func componentBody(component v1alpha1.AiWorkspaceComponent) (map[string]any, error) {
+	policy := "PREFIXED_BOTH"
+	if component.PrefixPolicy != nil && *component.PrefixPolicy != "" {
+		policy = *component.PrefixPolicy
+	}
+	models := make([]any, 0, len(component.Models))
+	for _, model := range component.Models {
+		row := map[string]any{"name": model.Name, "aliases": model.Aliases}
+		if row["aliases"] == nil {
+			row["aliases"] = []string{}
+		}
+		if model.InputPrice != nil {
+			price, err := strconv.ParseFloat(*model.InputPrice, 64)
+			if err != nil {
+				return nil, fmt.Errorf("component %s model %s inputPrice: %w", component.Name, model.Name, err)
+			}
+			row["inputPrice"] = price
+		}
+		if model.OutputPrice != nil {
+			price, err := strconv.ParseFloat(*model.OutputPrice, 64)
+			if err != nil {
+				return nil, fmt.Errorf("component %s model %s outputPrice: %w", component.Name, model.Name, err)
+			}
+			row["outputPrice"] = price
+		}
+		models = append(models, row)
+	}
+	return map[string]any{
+		"name": component.Name, "provider": component.Provider, "target": component.Target,
+		"authentication": map[string]any{"type": "NONE"},
+		"models":         models,
+		"modelGovernance": map[string]any{
+			"aliasOnly": false, "modelPattern": "",
+			"prefixPolicy": map[string]any{"policy": policy},
+		},
+	}, nil
+}
+
+func (a *Aim) syncMembers(id string, item *v1alpha1.AiWorkspace) error {
+	if len(item.Spec.Members) == 0 {
+		return nil
+	}
+	budgets, err := a.list(a.GammaAimTarget, "ai-workspaces/"+id+"/budgets", nil)
+	if err != nil {
+		return err
+	}
+	budgetID := map[string]string{}
+	for _, row := range budgets {
+		budgetID[text(row["name"])] = idOf(row)
+	}
+	if item.Spec.DefaultBudget.Name != "" {
+		if _, ok := budgetID[item.Spec.DefaultBudget.Name]; !ok && len(budgets) == 1 {
+			budgetID[item.Spec.DefaultBudget.Name] = idOf(budgets[0])
+		}
+	}
+	members, err := a.list(a.GammaAimTarget, "ai-workspaces/"+id+"/users", nil)
+	if err != nil {
+		return err
+	}
+	for _, member := range item.Spec.Members {
+		budget := budgetID[member.Budget]
+		if budget == "" {
+			return fmt.Errorf("workspace %s has no budget %s", item.Spec.Name, member.Budget)
+		}
+		userID, err := a.platformUser(member)
+		if err != nil {
+			return err
+		}
+		if userID == "" {
+			continue
+		}
+		var held map[string]any
+		for _, row := range members {
+			if text(row["userId"]) == userID {
+				held = row
+				break
+			}
+		}
+		if held != nil && text(held["budgetId"]) == budget {
+			continue
+		}
+		if held == nil {
+			if _, err := a.post(a.GammaAimTarget, "ai-workspaces/"+id+"/users", map[string]any{
+				"userId": userID, "budgetId": budget,
+			}); err != nil {
+				return err
+			}
+			continue
+		}
+		if _, err := a.put(a.GammaAimTarget, "ai-workspaces/"+id+"/users", text(held["subscriptionId"]), map[string]any{
+			"budgetId": budget,
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (a *Aim) platformUser(member v1alpha1.AiWorkspaceMember) (string, error) {
+	source := "gravitee"
+	if member.Source != nil && *member.Source != "" {
+		source = *member.Source
+	}
+	rows, err := a.list(a.OrgTarget, "users", map[string]string{"q": member.SourceID})
+	if err != nil {
+		return "", err
+	}
+	for _, row := range rows {
+		if text(row["source"]) == source && text(row["sourceId"]) == member.SourceID {
+			return idOf(row), nil
+		}
+	}
+	if source != "gravitee" {
+		if member.Optional != nil && *member.Optional {
+			return "", nil
+		}
+		return "", fmt.Errorf("user %s (%s) is not known to the platform", member.SourceID, source)
+	}
+	body := map[string]any{
+		"source": source, "sourceId": member.SourceID, "service": false,
+		"firstname": textPtr(member.FirstName), "lastname": textPtr(member.LastName), "email": textPtr(member.Email),
+	}
+	return a.post(a.OrgTarget, "users", body)
+}
+
+func textPtr(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
+}
+
+func (a *Aim) alignSecondary(api string, wanted map[string]bool) error {
+	if len(wanted) == 0 {
+		return nil
+	}
+	current := map[string]any{}
+	url := a.EnvV2Target("apis").WithPath(api).String()
+	if err := a.HTTP.Get(url, &current); err != nil {
+		return err
+	}
+	changed := false
+	groups, _ := current["endpointGroups"].([]any)
+	for _, group := range groups {
+		row, _ := group.(map[string]any)
+		endpoints, _ := row["endpoints"].([]any)
+		for _, endpoint := range endpoints {
+			item, _ := endpoint.(map[string]any)
+			flag, ok := wanted[text(item["name"])]
+			if !ok {
+				continue
+			}
+			set, _ := item["secondary"].(bool)
+			if set == flag {
+				continue
+			}
+			item["secondary"] = flag
+			changed = true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	return a.HTTP.Put(url, current, nil)
 }
 
 func (a *Aim) DeleteAiWorkspace(id string) error {
@@ -470,11 +701,15 @@ func (a *Aim) SyncLlmProxyCatalog(ctx context.Context, item *v1alpha1.LlmProxyCa
 		return "", err
 	}
 	providers := make([]any, 0, len(item.Spec.Providers))
+	secondary := map[string]bool{}
 	for i := range item.Spec.Providers {
 		provider := item.Spec.Providers[i]
 		source, err := modelSourceID(ctx, item, &provider.SourceRef)
 		if err != nil {
 			return "", err
+		}
+		if provider.Secondary != nil {
+			secondary[source] = *provider.Secondary
 		}
 		models := make([]any, 0, len(provider.Models))
 		for j := range provider.Models {
@@ -485,6 +720,9 @@ func (a *Aim) SyncLlmProxyCatalog(ctx context.Context, item *v1alpha1.LlmProxyCa
 			entry := map[string]any{"catalogId": model, "aliases": provider.Models[j].Aliases}
 			if entry["aliases"] == nil {
 				entry["aliases"] = []string{}
+			}
+			if provider.Models[j].ParametersOverride != nil {
+				entry["parametersOverride"] = *provider.Models[j].ParametersOverride
 			}
 			models = append(models, entry)
 		}
@@ -497,6 +735,9 @@ func (a *Aim) SyncLlmProxyCatalog(ctx context.Context, item *v1alpha1.LlmProxyCa
 	}
 	url := a.GammaAimTarget("llm-proxies").WithPath(api, "providers")
 	if err := a.HTTP.Put(url.String(), map[string]any{"providers": providers}, nil); err != nil {
+		return "", err
+	}
+	if err := a.alignSecondary(api, secondary); err != nil {
 		return "", err
 	}
 	if item.Spec.Deploy == nil || *item.Spec.Deploy {
@@ -537,10 +778,16 @@ func (a *Aim) SyncAimAccessLink(ctx context.Context, item *v1alpha1.AimAccessLin
 	hasToken, _ := current["hasAccessToken"].(bool)
 	body := wanted
 	if !hasToken {
-		if item.Spec.TokenSecretRef == nil {
-			return "", fmt.Errorf("aim access link %s: Gamma has no AM token, set tokenSecretRef", item.Name)
+		var token string
+		var err error
+		switch {
+		case item.Spec.TokenSecretRef != nil:
+			token, err = secretKey(ctx, item, item.Spec.TokenSecretRef, "bearerToken")
+		case item.Spec.ServiceAccount != nil && *item.Spec.ServiceAccount != "":
+			token, err = am.ServiceAccountToken(ctx, item.Namespace, &item.Spec.DomainRef, *item.Spec.ServiceAccount)
+		default:
+			err = fmt.Errorf("aim access link %s: Gamma has no AM token, set tokenSecretRef or serviceAccount", item.Name)
 		}
-		token, err := secretKey(ctx, item, item.Spec.TokenSecretRef, "bearerToken")
 		if err != nil {
 			return "", err
 		}
@@ -568,17 +815,37 @@ func (a *Aim) DeleteAimAccessLink(string) error {
 	return nil
 }
 
-func (a *Aim) linkAgent(ctx context.Context, item *v1alpha1.CatalogAgent, id string) error {
+func (a *Aim) parseCard(definition map[string]any) (map[string]any, error) {
+	raw, err := json.Marshal(definition)
+	if err != nil {
+		return nil, err
+	}
+	parsed := map[string]any{}
+	url := a.GammaAimTarget("catalog/agents/_parseCard").String()
+	if err := a.HTTP.Post(url, map[string]any{"card": string(raw)}, &parsed); err != nil {
+		return nil, err
+	}
+	if name, _ := parsed["name"].(string); name == "" {
+		return definition, nil
+	}
+	return parsed, nil
+}
+
+func (a *Aim) linkAgent(ctx context.Context, item *v1alpha1.CatalogAgent, id string) (string, error) {
 	ident := item.Spec.Identity
 	if ident == nil {
-		return nil
+		return "", nil
 	}
+	url := a.GammaAimTarget("catalog/agents").WithPath(id, "identity")
 	if ident.ProviderID != nil && ident.ClientID != nil {
-		url := a.GammaAimTarget("catalog/agents").WithPath(id, "identity")
+		created := map[string]any{}
 		err := a.HTTP.Post(url.String(), map[string]any{
 			"providerId": *ident.ProviderID, "clientId": *ident.ClientID,
-		}, nil)
-		return ignoreStatus(err, http.StatusConflict)
+		}, &created)
+		if err := ignoreStatus(err, http.StatusConflict); err != nil {
+			return "", err
+		}
+		return applicationOf(created), nil
 	}
 	identityID := ""
 	if ident.IdentityID != nil {
@@ -588,19 +855,121 @@ func (a *Aim) linkAgent(ctx context.Context, item *v1alpha1.CatalogAgent, id str
 		var err error
 		identityID, err = am.ApplicationID(ctx, item.Namespace, ident.DomainRef, *ident.ClientID)
 		if err != nil {
-			return err
+			return "", err
 		}
 	}
 	if identityID == "" {
-		return fmt.Errorf("agent %s identity needs identityId, clientId with domainRef, or providerId with clientId", item.Name)
+		return "", fmt.Errorf("agent %s identity needs identityId, clientId with domainRef, or providerId with clientId", item.Name)
 	}
 	current := map[string]any{}
-	url := a.GammaAimTarget("catalog/agents").WithPath(id, "identity")
 	if err := a.HTTP.Get(url.String(), &current); err == nil && text(current["identityId"]) == identityID {
+		return applicationOf(current), nil
+	}
+	created := map[string]any{}
+	link := url.WithPath("access-management", "_link")
+	err := a.HTTP.Post(link.String(), map[string]any{"identityId": identityID}, &created)
+	if err := ignoreStatus(err, http.StatusConflict); err != nil {
+		return "", err
+	}
+	if applicationOf(created) != "" {
+		return applicationOf(created), nil
+	}
+	if err := a.HTTP.Get(url.String(), &current); err != nil {
+		return "", err
+	}
+	return applicationOf(current), nil
+}
+
+func applicationOf(row map[string]any) string {
+	app, _ := row["application"].(map[string]any)
+	if id := text(app["id"]); id != "" {
+		return id
+	}
+	return text(row["applicationId"])
+}
+
+func (a *Aim) grantAccess(ctx context.Context, item *v1alpha1.CatalogAgent, appID string) error {
+	if len(item.Spec.Access) == 0 {
 		return nil
 	}
-	link := url.WithPath("access-management", "_link")
-	return ignoreStatus(a.HTTP.Post(link.String(), map[string]any{"identityId": identityID}, nil), http.StatusConflict)
+	if appID == "" {
+		return fmt.Errorf("agent %s access needs the application its identity link creates", item.Name)
+	}
+	for i := range item.Spec.Access {
+		access := &item.Spec.Access[i]
+		api, err := apiID(ctx, item, &access.APIRef)
+		if err != nil {
+			return err
+		}
+		plan, err := a.publishedPlan(api, access.Plan)
+		if err != nil {
+			return err
+		}
+		sub, err := a.heldSubscription(api, appID, plan)
+		if err != nil {
+			return err
+		}
+		if sub == nil {
+			created := map[string]any{}
+			url := a.EnvV2Target("apis").WithPath(api, "subscriptions").String()
+			if err := a.HTTP.Post(url, map[string]any{"applicationId": appID, "planId": plan}, &created); err != nil {
+				return err
+			}
+			sub = created
+		}
+		subID := idOf(sub)
+		if text(sub["status"]) == "PENDING" {
+			accept := a.EnvV2Target("apis").WithPath(api, "subscriptions", subID, "_accept").String()
+			if err := a.HTTP.Post(accept, map[string]any{}, nil); err != nil {
+				return err
+			}
+			sub["status"] = "ACCEPTED"
+		}
+		if access.Paused == nil || subID == "" {
+			continue
+		}
+		route, want := "_resume", "ACCEPTED"
+		if *access.Paused {
+			route, want = "_pause", "PAUSED"
+		}
+		if text(sub["status"]) == want {
+			continue
+		}
+		url := a.EnvV2Target("apis").WithPath(api, "subscriptions", subID, route).String()
+		if err := a.HTTP.Post(url, map[string]any{}, nil); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (a *Aim) publishedPlan(api, name string) (string, error) {
+	rows, err := a.list(a.EnvV2Target, "apis/"+api+"/plans", nil)
+	if err != nil {
+		return "", err
+	}
+	for _, row := range rows {
+		if text(row["name"]) == name && text(row["status"]) == "PUBLISHED" {
+			return idOf(row), nil
+		}
+	}
+	return "", fmt.Errorf("API %s has no published plan %s", api, name)
+}
+
+func (a *Aim) heldSubscription(api, appID, planID string) (map[string]any, error) {
+	url := a.EnvV2Target("apis").WithPath(api, "subscriptions").
+		WithQueryParam("applicationIds", appID).
+		WithQueryParam("planIds", planID).
+		WithQueryParam("statuses", "ACCEPTED,PENDING,PAUSED")
+	var payload any
+	if err := a.HTTP.Get(url.String(), &payload); err != nil {
+		return nil, err
+	}
+	rows := rowsOf(payload)
+	if len(rows) == 0 {
+		return nil, nil
+	}
+	return rows[0], nil
 }
 
 func (a *Aim) catalogSource(ctx context.Context, obj client.Object, ref *refs.NamespacedName, manual *string) (string, error) {
@@ -776,6 +1145,12 @@ func providerModels(models []v1alpha1.AimProviderModel) []any {
 		}
 		if model.PricingOverride != nil {
 			row["pricingOverride"] = model.PricingOverride.Object
+		}
+		if model.SourceModelID != nil {
+			row["sourceModelId"] = *model.SourceModelID
+		}
+		if model.RegistryRef != nil {
+			row["registryRef"] = model.RegistryRef.Object
 		}
 		out = append(out, row)
 	}

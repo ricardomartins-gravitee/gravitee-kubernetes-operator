@@ -40,6 +40,12 @@ type AimProviderModel struct {
 	Summary *string `json:"summary,omitempty"`
 	// +kubebuilder:validation:Optional
 	PricingOverride *utils.GenericStringMap `json:"pricingOverride,omitempty"`
+	// SourceModelID is the id the provider serves the model under, when it differs from the name.
+	// +kubebuilder:validation:Optional
+	SourceModelID *string `json:"sourceModelId,omitempty"`
+	// RegistryRef points at a model in a provider template, such as templateId and modelId.
+	// +kubebuilder:validation:Optional
+	RegistryRef *utils.GenericStringMap `json:"registryRef,omitempty"`
 }
 
 // AimProviderSpec defines the desired state of an AI provider.

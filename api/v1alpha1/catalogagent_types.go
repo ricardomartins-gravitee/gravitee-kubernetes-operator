@@ -30,6 +30,19 @@ var _ core.Spec = &CatalogAgentSpec{}
 var _ core.Status = &CatalogAgentStatus{}
 var _ core.ConditionAware = &CatalogAgent{}
 
+// CatalogAgentAccess is one plan the agent's application may call.
+type CatalogAgentAccess struct {
+	// +kubebuilder:validation:Required
+	APIRef refs.NamespacedName `json:"apiRef"`
+	// Plan is the published plan name, such as AI Agent.
+	// +kubebuilder:validation:Required
+	Plan string `json:"plan"`
+	// Paused is the kill switch. Set, the subscription is paused or resumed to match.
+	// Omitted, a subscription that already exists is left as it is.
+	// +kubebuilder:validation:Optional
+	Paused *bool `json:"paused,omitempty"`
+}
+
 // CatalogAgentIdentity is how the agent signs in.
 type CatalogAgentIdentity struct {
 	// IdentityID is the AM application id. Set this, or clientId with domainRef, or providerId with clientId.
@@ -71,6 +84,12 @@ type CatalogAgentSpec struct {
 	// Identity links the agent to an Access Management application, or to a provider client.
 	// +kubebuilder:validation:Optional
 	Identity *CatalogAgentIdentity `json:"identity,omitempty"`
+	// FromCard asks Agent Management to parse definition as an agent card before it is stored.
+	// +kubebuilder:validation:Optional
+	FromCard *bool `json:"fromCard,omitempty"`
+	// Access subscribes the application Agent Management makes for the agent to each API plan.
+	// +kubebuilder:validation:Optional
+	Access []CatalogAgentAccess `json:"access,omitempty"`
 	// Reference to a ManagementContext that determines which APIM instance this resource is reconciled in.
 	Context *refs.NamespacedName `json:"contextRef,omitempty"`
 }

@@ -101,6 +101,41 @@ spec:
                       client instead of an AM application.
                     type: string
                 type: object
+              fromCard:
+                description: FromCard asks Agent Management to parse definition as
+                  an agent card before it is stored.
+                type: boolean
+              access:
+                description: Access subscribes the application Agent Management makes
+                  for the agent to each API plan.
+                items:
+                  description: CatalogAgentAccess is one plan the agent's application
+                    may call.
+                  properties:
+                    apiRef:
+                      properties:
+                        kind:
+                          type: string
+                        name:
+                          type: string
+                        namespace:
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    paused:
+                      description: Paused is the kill switch. Set, the subscription
+                        is paused or resumed to match. Omitted, a subscription that
+                        already exists is left as it is.
+                      type: boolean
+                    plan:
+                      description: Plan is the published plan name, such as AI Agent.
+                      type: string
+                  required:
+                  - apiRef
+                  - plan
+                  type: object
+                type: array
               manualSource:
                 type: string
               metadata:

@@ -93,6 +93,15 @@ spec:
                     pricingOverride:
                       type: object
                       x-kubernetes-preserve-unknown-fields: true
+                    registryRef:
+                      description: RegistryRef points at a model in a provider template,
+                        such as templateId and modelId.
+                      type: object
+                      x-kubernetes-preserve-unknown-fields: true
+                    sourceModelId:
+                      description: SourceModelID is the id the provider serves the
+                        model under, when it differs from the name.
+                      type: string
                     summary:
                       type: string
                     taskType:

@@ -183,6 +183,29 @@ var _ = Describe("Agent Management resources", func() {
 		Expect(budget["costBudget"]).To(Equal(float64(5_000_000)))
 	})
 
+	It("writes a workspace component and its prices", func() {
+		server, _, calls, _ := aimServer()
+		defer server.Close()
+
+		input, output := "200", "200"
+		item := &v1alpha1.AiWorkspace{
+			ObjectMeta: metav1.ObjectMeta{Name: "desk"},
+			Spec: v1alpha1.AiWorkspaceSpec{
+				Name:          "Front desk",
+				DefaultBudget: v1alpha1.AiWorkspaceBudget{Name: "Default", Dollars: "5", Period: "DAY"},
+				Components: []v1alpha1.AiWorkspaceComponent{{
+					Name: "Ollama", Provider: "OPEN_AI_COMPATIBLE", Target: "http://ollama:11434/v1",
+					Models: []v1alpha1.AiWorkspaceComponentModel{{
+						Name: "gemma4:12b", InputPrice: &input, OutputPrice: &output,
+					}},
+				}},
+			},
+		}
+		_, err := newAim(server.URL).SyncAiWorkspace(item)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(*calls).To(ContainElement(ContainSubstring("/models/_bulk")))
+	})
+
 	It("deploys a guardrail after writing its policies", func() {
 		server, _, calls, _ := aimServer()
 		defer server.Close()

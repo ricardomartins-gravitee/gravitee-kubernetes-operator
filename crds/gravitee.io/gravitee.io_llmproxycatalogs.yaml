@@ -113,6 +113,10 @@ spec:
                             required:
                             - name
                             type: object
+                          parametersOverride:
+                            description: ParametersOverride is JSON text sent with
+                              the model, such as a reasoning effort.
+                            type: string
                         required:
                         - modelRef
                         type: object
@@ -129,6 +133,11 @@ spec:
                       required:
                       - name
                       type: object
+                    secondary:
+                      description: Secondary marks the endpoint Gamma writes for this
+                        source as the failover endpoint. Gamma saves every endpoint
+                        as primary, so this is written on the API afterwards.
+                      type: boolean
                   required:
                   - models
                   - sourceRef

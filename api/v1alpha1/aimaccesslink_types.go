@@ -45,6 +45,11 @@ type AimAccessLinkSpec struct {
 	// TokenSecretRef holds bearerToken, sent only when Gamma has no AM token yet.
 	// +kubebuilder:validation:Optional
 	TokenSecretRef *refs.NamespacedName `json:"tokenSecretRef,omitempty"`
+	// ServiceAccount is an Access Management organization service account. When Gamma has no
+	// token and tokenSecretRef is empty, the operator creates this account, gives it the
+	// organization owner role, and sends a new token. The account is not deleted with the link.
+	// +kubebuilder:validation:Optional
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
 	// Reference to a ManagementContext that determines which APIM instance this resource is reconciled in.
 	Context *refs.NamespacedName `json:"contextRef,omitempty"`
 }

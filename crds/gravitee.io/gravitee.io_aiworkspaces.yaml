@@ -74,6 +74,90 @@ spec:
                   - period
                   type: object
                 type: array
+              analytics:
+                description: Analytics is what the gateway records for each call.
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+              components:
+                description: Components are the models the workspace serves, each
+                  with its own endpoint.
+                items:
+                  description: AiWorkspaceComponent is an endpoint the workspace calls,
+                    with the models it serves.
+                  properties:
+                    models:
+                      items:
+                        description: AiWorkspaceComponentModel is one model on a workspace
+                          endpoint, with the price the workspace charges.
+                        properties:
+                          aliases:
+                            items:
+                              type: string
+                            type: array
+                          inputPrice:
+                            description: InputPrice is dollars per million input tokens.
+                            type: string
+                          name:
+                            type: string
+                          outputPrice:
+                            description: OutputPrice is dollars per million output
+                              tokens.
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      minItems: 1
+                      type: array
+                    name:
+                      type: string
+                    prefixPolicy:
+                      description: PrefixPolicy defaults to PREFIXED_BOTH. NO_PREFIX
+                        serves the model under the name it is asked.
+                      type: string
+                    provider:
+                      description: Provider is the wire provider, such as OPEN_AI_COMPATIBLE.
+                      type: string
+                    target:
+                      description: Target is the endpoint address.
+                      type: string
+                  required:
+                  - models
+                  - name
+                  - provider
+                  - target
+                  type: object
+                type: array
+              members:
+                description: Members are platform users, each placed in a budget of
+                  this workspace.
+                items:
+                  description: AiWorkspaceMember is a platform user placed in one
+                    budget of the workspace.
+                  properties:
+                    budget:
+                      description: Budget is the budget name in this workspace.
+                      type: string
+                    email:
+                      type: string
+                    firstName:
+                      type: string
+                    lastName:
+                      type: string
+                    optional:
+                      description: Optional skips a user the platform does not know,
+                        instead of failing the reconcile.
+                      type: boolean
+                    source:
+                      description: Source defaults to gravitee. A user of another
+                        source is only found, and skipped when optional.
+                      type: string
+                    sourceId:
+                      type: string
+                  required:
+                  - budget
+                  - sourceId
+                  type: object
+                type: array
               contextRef:
                 description: Reference to a ManagementContext that determines which
                   APIM instance this resource is reconciled in.

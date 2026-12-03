@@ -47,6 +47,8 @@ type URLs struct {
 	GammaObservability *http.URL
 	// GammaPlatform serves the link from Agent Management to Access Management.
 	GammaPlatform *http.URL
+	// GammaAuthz serves Authorization Management, including the Access Management principal sync.
+	GammaAuthz *http.URL
 }
 
 // EnvV1Target returns a new URL with the given path appended to the environment URL.
@@ -89,6 +91,11 @@ func (client *Client) GammaPlatformTarget(path string) *http.URL {
 	return client.URLs.GammaPlatform.WithPath(path)
 }
 
+// GammaAuthzTarget returns a new URL with the given path appended to Authorization Management.
+func (client *Client) GammaAuthzTarget(path string) *http.URL {
+	return client.URLs.GammaAuthz.WithPath(path)
+}
+
 // NewURLs returns a new URLs instance for the given base URL
 // with Org path initialized from the given orgID and Env path initialized from the given envID.
 func NewURLs(baseUrl, managementPath, automationPath string, orgID, envID string) (*URLs, error) {
@@ -109,6 +116,7 @@ func NewURLs(baseUrl, managementPath, automationPath string, orgID, envID string
 	gammaAim := gammaEnv.WithPath("modules", "aim")
 	gammaObservability := gammaEnv.WithPath("observability")
 	gammaPlatform := gammaEnv.WithPath("modules", "platform")
+	gammaAuthz := gammaEnv.WithPath("modules", "authz")
 
 	return &URLs{
 		Org:                org,
@@ -119,5 +127,6 @@ func NewURLs(baseUrl, managementPath, automationPath string, orgID, envID string
 		GammaEnv:           gammaEnv,
 		GammaObservability: gammaObservability,
 		GammaPlatform:      gammaPlatform,
+		GammaAuthz:         gammaAuthz,
 	}, nil
 }

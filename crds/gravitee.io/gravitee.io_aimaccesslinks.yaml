@@ -99,6 +99,13 @@ spec:
                 required:
                 - name
                 type: object
+              serviceAccount:
+                description: ServiceAccount is an Access Management organization service
+                  account. When Gamma has no token and tokenSecretRef is empty, the
+                  operator creates this account, gives it the organization owner
+                  role, and sends a new token. The account is not deleted with the
+                  link.
+                type: string
             required:
             - baseUrl
             - domainRef
