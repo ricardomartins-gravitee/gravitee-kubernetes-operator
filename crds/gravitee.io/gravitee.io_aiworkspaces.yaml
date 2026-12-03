@@ -1,0 +1,277 @@
+# Copyright (C) 2015 The Gravitee team (http://gravitee.io)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.0
+    gravitee.io/operator.version: 4.15.0-rc
+  name: aiworkspaces.gravitee.io
+spec:
+  group: gravitee.io
+  names:
+    kind: AiWorkspace
+    listKind: AiWorkspaceList
+    plural: aiworkspaces
+    shortNames:
+    - graviteeaiworkspaces
+    singular: aiworkspace
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.name
+      name: Name
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: AiWorkspace is an AI workspace in Agent Management, with its
+          default budget and any further budgets.
+        properties:
+          apiVersion:
+            description: APIVersion defines the versioned schema of this representation
+              of an object.
+            type: string
+          kind:
+            description: Kind is a string value representing the REST resource this
+              object represents.
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: AiWorkspaceSpec defines the desired state of an AI workspace.
+            properties:
+              budgets:
+                description: Budgets are additional budgets, matched by name.
+                items:
+                  description: AiWorkspaceBudget is a spend limit. Dollars are stored
+                    as millionths of a dollar.
+                  properties:
+                    dollars:
+                      description: Dollars is a decimal amount, such as "5" or "2.5".
+                      type: string
+                    name:
+                      type: string
+                    period:
+                      description: Period is the budget window, such as MONTHLY.
+                      type: string
+                    requestRate:
+                      type: integer
+                  required:
+                  - dollars
+                  - period
+                  type: object
+                type: array
+              analytics:
+                description: Analytics is what the gateway records for each call.
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+              components:
+                description: Components are the models the workspace serves, each
+                  with its own endpoint.
+                items:
+                  description: AiWorkspaceComponent is an endpoint the workspace calls,
+                    with the models it serves.
+                  properties:
+                    models:
+                      items:
+                        description: AiWorkspaceComponentModel is one model on a workspace
+                          endpoint, with the price the workspace charges.
+                        properties:
+                          aliases:
+                            items:
+                              type: string
+                            type: array
+                          inputPrice:
+                            description: InputPrice is dollars per million input tokens.
+                            type: string
+                          name:
+                            type: string
+                          outputPrice:
+                            description: OutputPrice is dollars per million output
+                              tokens.
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      minItems: 1
+                      type: array
+                    name:
+                      type: string
+                    prefixPolicy:
+                      description: PrefixPolicy defaults to PREFIXED_BOTH. NO_PREFIX
+                        serves the model under the name it is asked.
+                      type: string
+                    provider:
+                      description: Provider is the wire provider, such as OPEN_AI_COMPATIBLE.
+                      type: string
+                    target:
+                      description: Target is the endpoint address.
+                      type: string
+                  required:
+                  - models
+                  - name
+                  - provider
+                  - target
+                  type: object
+                type: array
+              members:
+                description: Members are platform users, each placed in a budget of
+                  this workspace.
+                items:
+                  description: AiWorkspaceMember is a platform user placed in one
+                    budget of the workspace.
+                  properties:
+                    budget:
+                      description: Budget is the budget name in this workspace.
+                      type: string
+                    email:
+                      type: string
+                    firstName:
+                      type: string
+                    lastName:
+                      type: string
+                    optional:
+                      description: Optional skips a user the platform does not know,
+                        instead of failing the reconcile.
+                      type: boolean
+                    source:
+                      description: Source defaults to gravitee. A user of another
+                        source is only found, and skipped when optional.
+                      type: string
+                    sourceId:
+                      type: string
+                  required:
+                  - budget
+                  - sourceId
+                  type: object
+                type: array
+              contextRef:
+                description: Reference to a ManagementContext that determines which
+                  APIM instance this resource is reconciled in.
+                properties:
+                  kind:
+                    type: string
+                  name:
+                    type: string
+                  namespace:
+                    type: string
+                required:
+                - name
+                type: object
+              defaultBudget:
+                description: DefaultBudget is the budget the workspace is created
+                  with.
+                properties:
+                  dollars:
+                    description: Dollars is a decimal amount, such as "5" or "2.5".
+                    type: string
+                  name:
+                    type: string
+                  period:
+                    description: Period is the budget window, such as MONTHLY.
+                    type: string
+                  requestRate:
+                    type: integer
+                required:
+                - dollars
+                - period
+                type: object
+              description:
+                type: string
+              name:
+                type: string
+              tags:
+                items:
+                  type: string
+                type: array
+              version:
+                description: Version defaults to 1.0.
+                type: string
+            required:
+            - defaultBudget
+            - name
+            type: object
+          status:
+            description: AiWorkspaceStatus defines the observed state of an AI workspace.
+            properties:
+              conditions:
+                default: []
+                description: Conditions describe the current conditions of the resource.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: lastTransitionTime is the last time the condition
+                        transitioned from one status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: message is a human readable message indicating
+                        details about the transition.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: observedGeneration represents the .metadata.generation
+                        that the condition was set based upon.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: reason contains a programmatic identifier indicating
+                        the reason for the condition's last transition.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 8
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              environmentId:
+                type: string
+              id:
+                description: The id on the platform. A later update and the delete
+                  address it by this id.
+                type: string
+              organizationId:
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

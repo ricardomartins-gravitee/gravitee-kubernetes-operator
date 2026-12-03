@@ -33,22 +33,24 @@ const (
 
 // APIM wraps services needed to sync resources with a given environment on a Gravitee.io APIM instance.
 type APIM struct {
-	APIs              *service.APIs
-	Applications      *service.Applications
-	Subscription      *service.Subscriptions
-	Dictionaries      *service.Dictionaries
-	Portals           *service.Portals
-	Listings          *service.Listings
-	Links             *service.Links
-	Documentations    *service.Documentations
-	PortalThemes      *service.PortalThemes
-	CatalogMcpServers *service.CatalogMcpServers
-	McpProxies        *service.McpProxies
-	AuthzPdps         *service.AuthzPdps
-	AuthzSchemas      *service.AuthzSchemas
-	AuthzEntities     *service.AuthzEntities
-	AuthzPolicies     *service.AuthzPolicies
-	Env               *service.Env
+	APIs                *service.APIs
+	Applications        *service.Applications
+	Subscription        *service.Subscriptions
+	Dictionaries        *service.Dictionaries
+	Portals             *service.Portals
+	Listings            *service.Listings
+	Links               *service.Links
+	Documentations      *service.Documentations
+	PortalThemes        *service.PortalThemes
+	CatalogMcpServers   *service.CatalogMcpServers
+	CatalogModelSources *service.CatalogModelSources
+	Aim                 *service.Aim
+	McpProxies          *service.McpProxies
+	AuthzPdps           *service.AuthzPdps
+	AuthzSchemas        *service.AuthzSchemas
+	AuthzEntities       *service.AuthzEntities
+	AuthzPolicies       *service.AuthzPolicies
+	Env                 *service.Env
 
 	Context core.ContextModel
 }
@@ -90,23 +92,25 @@ func FromContext(ctx context.Context, context core.ContextObject, parentNs strin
 	}
 
 	return &APIM{
-		APIs:              service.NewAPIs(c),
-		Applications:      service.NewApplications(c),
-		Subscription:      service.NewSubscriptions(c),
-		Dictionaries:      service.NewDictionaries(c),
-		Portals:           service.NewPortals(c),
-		Listings:          service.NewListings(c),
-		Links:             service.NewLinks(c),
-		Documentations:    service.NewDocumentations(c),
-		PortalThemes:      service.NewPortalThemes(c),
-		CatalogMcpServers: service.NewCatalogMcpServers(c),
-		McpProxies:        service.NewMcpProxies(c),
-		AuthzPdps:         service.NewAuthzPdps(c),
-		AuthzSchemas:      service.NewAuthzSchemas(c),
-		AuthzEntities:     service.NewAuthzEntities(c),
-		AuthzPolicies:     service.NewAuthzPolicies(c),
-		Env:               service.NewEnv(c),
-		Context:           context,
+		APIs:                service.NewAPIs(c),
+		Applications:        service.NewApplications(c),
+		Subscription:        service.NewSubscriptions(c),
+		Dictionaries:        service.NewDictionaries(c),
+		Portals:             service.NewPortals(c),
+		Listings:            service.NewListings(c),
+		Links:               service.NewLinks(c),
+		Documentations:      service.NewDocumentations(c),
+		PortalThemes:        service.NewPortalThemes(c),
+		CatalogMcpServers:   service.NewCatalogMcpServers(c),
+		CatalogModelSources: service.NewCatalogModelSources(c),
+		Aim:                 service.NewAim(c),
+		McpProxies:          service.NewMcpProxies(c),
+		AuthzPdps:           service.NewAuthzPdps(c),
+		AuthzSchemas:        service.NewAuthzSchemas(c),
+		AuthzEntities:       service.NewAuthzEntities(c),
+		AuthzPolicies:       service.NewAuthzPolicies(c),
+		Env:                 service.NewEnv(c),
+		Context:             context,
 	}, nil
 }
 

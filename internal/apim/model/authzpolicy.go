@@ -15,10 +15,18 @@
 package model
 
 import (
+	"crypto/md5"
+	"regexp"
+
+	"github.com/google/uuid"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/api/model/refs"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/api/model/status"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/api/v1alpha1"
 )
+
+// agentPlaceholder is the seed's <agent:client id>. The id is the name UUID of the client id,
+// the same value Access Management sync gives the agent principal.
+var agentPlaceholder = regexp.MustCompile(`<agent:([^>]+)>`)
 
 // AuthzPolicyDTO is the automation API wire representation of an AuthzPolicy (PUT /authz/policies).
 // The platform stores and answers policyText verbatim, so it compares exactly; it sorts targets
@@ -57,7 +65,20 @@ func ToAuthzPolicyDTO(crd *v1alpha1.AuthzPolicy) AuthzPolicyDTO {
 		EntityID:   crd.Spec.EntityID,
 		Name:       crd.Spec.Name,
 		PolicyType: crd.Spec.PolicyType,
-		PolicyText: crd.Spec.PolicyText,
+		PolicyText: fillAgentPlaceholders(crd.Spec.PolicyText),
 		Targets:    targets,
 	}
+}
+
+func fillAgentPlaceholders(text string) string {
+	return agentPlaceholder.ReplaceAllStringFunc(text, func(match string) string {
+		return agentPrincipalID(agentPlaceholder.FindStringSubmatch(match)[1])
+	})
+}
+
+func agentPrincipalID(clientID string) string {
+	sum := md5.Sum([]byte(clientID))
+	sum[6] = (sum[6] & 0x0f) | 0x30
+	sum[8] = (sum[8] & 0x3f) | 0x80
+	return uuid.UUID(sum).String()
 }

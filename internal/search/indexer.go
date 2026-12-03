@@ -31,50 +31,51 @@ import (
 type IndexField string
 
 const (
-	ApiContextField               IndexField = "context"
-	ApiV4ContextField             IndexField = "api-v4-context"
-	SecretRefField                IndexField = "secretRef"
-	ApiResourceField              IndexField = "resource"
-	ApiNotificationRefsField      IndexField = "api-notificationRefs"
-	ApiGroupField                 IndexField = "api-group"
-	ApiV4NotificationRefsField    IndexField = "api-v4-notificationRefs"
-	ApiV4GroupField               IndexField = "api-v4-group"
-	ApiV4ResourceField            IndexField = "api-v4-resource"
-	ApiV4SharedPolicyGroupsField  IndexField = "api-v4-spg"
-	ApiTemplateField              IndexField = "api-template"
-	TLSSecretField                IndexField = "tls-secret"
-	AppContextField               IndexField = "app-context"
-	ApiV2SubsField                IndexField = "api-v2-subscription"
-	ApiV4SubsField                IndexField = "api-v4-subscription"
-	AppSubsField                  IndexField = "app-subscription"
-	SPGContextField               IndexField = "spg-context"
-	GroupContextField             IndexField = "group-context"
-	DictionaryContextField        IndexField = "dictionary-context"
-	PortalContextField            IndexField = "portal-context"
-	PortalListingPortalField      IndexField = "portallisting-portal"
-	PortalListingApiField         IndexField = "portallisting-api"
-	PortalLinkPortalField         IndexField = "portallink-portal"
-	PortalLinkApiField            IndexField = "portallink-api"
-	DocumentationPortalField      IndexField = "documentation-portal"
-	DocumentationApiField         IndexField = "documentation-api"
-	PortalThemeContextField       IndexField = "portaltheme-context"
-	PortalThemeField              IndexField = "portal-theme"
-	CatalogMcpServerContextField  IndexField = "catalogmcpserver-context"
-	McpProxyContextField          IndexField = "mcpproxy-context"
-	McpProxyCatalogMcpServerField IndexField = "mcpproxy-catalogmcpserver"
-	AuthzPdpContextField          IndexField = "authzpdp-context"
-	AuthzSchemaContextField       IndexField = "authzschema-context"
-	AuthzSchemaAuthzPdpField      IndexField = "authzschema-authzpdp"
-	AuthzEntityContextField       IndexField = "authzentity-context"
-	AuthzEntityAuthzPdpField      IndexField = "authzentity-authzpdp"
-	AuthzEntityParentField        IndexField = "authzentity-parent"
-	AuthzPolicyContextField       IndexField = "authzpolicy-context"
-	AuthzPolicyAuthzPdpField      IndexField = "authzpolicy-authzpdp"
-	AMSecurityContextField        IndexField = "am-sec-domain-context"
-	AMIdentityProviderDomainField IndexField = "am-idp-domain"
-	AMCertificateDomainField      IndexField = "am-cert-domain"
-	AMReporterDomainField         IndexField = "am-reporter-domain"
-	AMApplicationDomainField      IndexField = "am-application-domain"
+	ApiContextField                IndexField = "context"
+	ApiV4ContextField              IndexField = "api-v4-context"
+	SecretRefField                 IndexField = "secretRef"
+	ApiResourceField               IndexField = "resource"
+	ApiNotificationRefsField       IndexField = "api-notificationRefs"
+	ApiGroupField                  IndexField = "api-group"
+	ApiV4NotificationRefsField     IndexField = "api-v4-notificationRefs"
+	ApiV4GroupField                IndexField = "api-v4-group"
+	ApiV4ResourceField             IndexField = "api-v4-resource"
+	ApiV4SharedPolicyGroupsField   IndexField = "api-v4-spg"
+	ApiTemplateField               IndexField = "api-template"
+	TLSSecretField                 IndexField = "tls-secret"
+	AppContextField                IndexField = "app-context"
+	ApiV2SubsField                 IndexField = "api-v2-subscription"
+	ApiV4SubsField                 IndexField = "api-v4-subscription"
+	AppSubsField                   IndexField = "app-subscription"
+	SPGContextField                IndexField = "spg-context"
+	GroupContextField              IndexField = "group-context"
+	DictionaryContextField         IndexField = "dictionary-context"
+	PortalContextField             IndexField = "portal-context"
+	PortalListingPortalField       IndexField = "portallisting-portal"
+	PortalListingApiField          IndexField = "portallisting-api"
+	PortalLinkPortalField          IndexField = "portallink-portal"
+	PortalLinkApiField             IndexField = "portallink-api"
+	DocumentationPortalField       IndexField = "documentation-portal"
+	DocumentationApiField          IndexField = "documentation-api"
+	PortalThemeContextField        IndexField = "portaltheme-context"
+	PortalThemeField               IndexField = "portal-theme"
+	CatalogMcpServerContextField   IndexField = "catalogmcpserver-context"
+	CatalogModelSourceContextField IndexField = "catalogmodelsource-context"
+	McpProxyContextField           IndexField = "mcpproxy-context"
+	McpProxyCatalogMcpServerField  IndexField = "mcpproxy-catalogmcpserver"
+	AuthzPdpContextField           IndexField = "authzpdp-context"
+	AuthzSchemaContextField        IndexField = "authzschema-context"
+	AuthzSchemaAuthzPdpField       IndexField = "authzschema-authzpdp"
+	AuthzEntityContextField        IndexField = "authzentity-context"
+	AuthzEntityAuthzPdpField       IndexField = "authzentity-authzpdp"
+	AuthzEntityParentField         IndexField = "authzentity-parent"
+	AuthzPolicyContextField        IndexField = "authzpolicy-context"
+	AuthzPolicyAuthzPdpField       IndexField = "authzpolicy-authzpdp"
+	AMSecurityContextField         IndexField = "am-sec-domain-context"
+	AMIdentityProviderDomainField  IndexField = "am-idp-domain"
+	AMCertificateDomainField       IndexField = "am-cert-domain"
+	AMReporterDomainField          IndexField = "am-reporter-domain"
+	AMApplicationDomainField       IndexField = "am-application-domain"
 
 	AMApplicationCertificateRefField      IndexField = "am-application-cert-ref"
 	AMApplicationIdentityProviderRefField IndexField = "am-application-idp-ref"
@@ -148,6 +149,54 @@ func InitCache(ctx context.Context, cache cache.Cache) error {
 		indexPortalThemeRef))
 	collect(newIndexer(ctx, cache, &v1alpha1.CatalogMcpServer{}, CatalogMcpServerContextField,
 		indexCatalogMcpServerManagementContexts))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogModelSource{}, CatalogModelSourceContextField,
+		indexCatalogModelSourceManagementContexts))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogModel{}, CatalogModelContextField,
+		indexCatalogModelContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogModel{}, CatalogModelSourceField,
+		indexCatalogModelSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogCredential{}, CatalogCredentialContextField,
+		indexCatalogCredentialContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimProvider{}, AimProviderContextField,
+		indexAimProviderContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimProvider{}, AimProviderCredentialField,
+		indexAimProviderCredential))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogKnowledge{}, CatalogKnowledgeContextField,
+		indexCatalogKnowledgeContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogKnowledge{}, CatalogKnowledgeSourceField,
+		indexCatalogKnowledgeSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogAgent{}, CatalogAgentContextField,
+		indexCatalogAgentContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogAgent{}, CatalogAgentSourceField,
+		indexCatalogAgentSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.CatalogSkill{}, CatalogSkillContextField,
+		indexCatalogSkillContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AiWorkspace{}, AiWorkspaceContextField,
+		indexAiWorkspaceContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.Guardrail{}, GuardrailContextField,
+		indexGuardrailContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.Guardrail{}, GuardrailProxyField,
+		indexGuardrailProxy))
+	collect(newIndexer(ctx, cache, &v1alpha1.ApprovalRule{}, ApprovalRuleContextField,
+		indexApprovalRuleContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimDashboard{}, AimDashboardContextField,
+		indexAimDashboardContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogContextField,
+		indexLlmProxyCatalogContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogAPIField,
+		indexLlmProxyCatalogAPI))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogSourceField,
+		indexLlmProxyCatalogSource))
+	collect(newIndexer(ctx, cache, &v1alpha1.LlmProxyCatalog{}, LlmProxyCatalogModelField,
+		indexLlmProxyCatalogModel))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimAccessLink{}, AimAccessLinkContextField,
+		indexAimAccessLinkContext))
+	collect(newIndexer(ctx, cache, &v1alpha1.AimAccessLink{}, AimAccessLinkDomainField,
+		indexAimAccessLinkDomain))
+	collect(newIndexer(ctx, cache, &v1alpha1.AMDomainUser{}, AMDomainUserDomainField,
+		indexAMDomainUserDomain))
+	collect(newIndexer(ctx, cache, &v1alpha1.AMProtectedResource{}, AMProtectedResourceDomainField,
+		indexAMProtectedResourceDomain))
 	collect(newIndexer(ctx, cache, &v1alpha1.McpProxy{}, McpProxyContextField,
 		indexMcpProxyManagementContexts))
 	collect(newIndexer(ctx, cache, &v1alpha1.McpProxy{}, McpProxyCatalogMcpServerField,
@@ -459,6 +508,14 @@ func indexCatalogMcpServerManagementContexts(srv *v1alpha1.CatalogMcpServer, fie
 	}
 
 	*fields = append(*fields, ensureNamespacedRef(srv, srv.Spec.Context))
+}
+
+func indexCatalogModelSourceManagementContexts(src *v1alpha1.CatalogModelSource, fields *[]string) {
+	if src.Spec.Context == nil {
+		return
+	}
+
+	*fields = append(*fields, ensureNamespacedRef(src, src.Spec.Context))
 }
 
 func indexMcpProxyManagementContexts(proxy *v1alpha1.McpProxy, fields *[]string) {

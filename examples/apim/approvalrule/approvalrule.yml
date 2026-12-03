@@ -1,0 +1,13 @@
+apiVersion: gravitee.io/v1alpha1
+kind: ApprovalRule
+metadata:
+  name: refunds
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  name: Refunds
+  enabled: true
+  rule:
+    ttlSeconds: 3600
+    onExpiry: DENY

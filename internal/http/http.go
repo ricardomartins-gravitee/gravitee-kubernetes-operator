@@ -19,6 +19,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -91,6 +92,18 @@ func (client *Client) Post(url string, entity, target any, transformers ...Reque
 		transform(req)
 	}
 
+	return client.do(req, target)
+}
+
+// PostReader posts a body that is already encoded, such as a multipart skill package.
+func (client *Client) PostReader(url string, body io.Reader, contentType string, target any) error {
+	req, err := http.NewRequestWithContext(client.ctx, http.MethodPost, url, body)
+	if err != nil {
+		return errors.FromNewRequestError(http.MethodPost, url, err)
+	}
+	if contentType != "" {
+		req.Header.Set(ContentTypeHeader, contentType)
+	}
 	return client.do(req, target)
 }
 

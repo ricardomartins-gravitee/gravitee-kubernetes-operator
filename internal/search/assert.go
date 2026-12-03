@@ -68,6 +68,58 @@ func AssertNoContextRef(ctx context.Context, mCtx core.ContextObject) error {
 		return err
 	}
 
+	if err := assertNoCatalogModelSources(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogModels(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogCredentials(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAimProviders(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogKnowledges(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogAgents(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoCatalogSkills(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAiWorkspaces(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoGuardrails(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoApprovalRules(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAimDashboards(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoLlmProxyCatalogs(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
+	if err := assertNoAimAccessLinks(ctx, ctxRef, mCtx.GetName()); err != nil {
+		return err
+	}
+
 	if err := assertNoMcpProxies(ctx, ctxRef, mCtx.GetName()); err != nil {
 		return err
 	}
@@ -387,6 +439,29 @@ func assertNoCatalogMcpServers(ctx context.Context, ctxRef refs.NamespacedName, 
 				"kubectl get catalogmcpservers.gravitee.io "+
 				kubectlCommand,
 			contextName, len(servers.Items), contextName,
+		)
+	}
+	return nil
+}
+
+func assertNoCatalogModelSources(ctx context.Context, ctxRef refs.NamespacedName, contextName string) error {
+	sources := &v1alpha1.CatalogModelSourceList{}
+	if err := FindByFieldReferencing(
+		ctx,
+		CatalogModelSourceContextField,
+		ctxRef,
+		sources,
+	); err != nil {
+		return err
+	}
+
+	if len(sources.Items) > 0 {
+		return fmt.Errorf(
+			"[%s] cannot be deleted because %d catalog model sources are relying on this context. "+
+				reviewMessage+
+				"kubectl get catalogmodelsources.gravitee.io "+
+				kubectlCommand,
+			contextName, len(sources.Items), contextName,
 		)
 	}
 	return nil

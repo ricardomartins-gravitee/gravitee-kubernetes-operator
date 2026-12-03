@@ -115,6 +115,36 @@ func (LastSpecHashPredicate) Create(e event.CreateEvent) bool {
 		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
 	case *v1alpha1.KafkaRoute:
 		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.CatalogModelSource:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.CatalogModel:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.CatalogCredential:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.AimProvider:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.CatalogKnowledge:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.CatalogAgent:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.CatalogSkill:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.AiWorkspace:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.Guardrail:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.ApprovalRule:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.AimDashboard:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.LlmProxyCatalog:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.AimAccessLink:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.AMDomainUser:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
+	case *v1alpha1.AMProtectedResource:
+		return e.Object.GetAnnotations()[core.LastSpecHashAnnotation] != hash.Calculate(&t.Spec)
 	default:
 		return false
 	}
@@ -246,6 +276,51 @@ func (LastSpecHashPredicate) Update(e event.UpdateEvent) bool {
 		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
 	case *v1alpha1.KafkaRoute:
 		oo, _ := e.ObjectOld.(*v1alpha1.KafkaRoute)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.CatalogModelSource:
+		oo, _ := e.ObjectOld.(*v1alpha1.CatalogModelSource)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.CatalogModel:
+		oo, _ := e.ObjectOld.(*v1alpha1.CatalogModel)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.CatalogCredential:
+		oo, _ := e.ObjectOld.(*v1alpha1.CatalogCredential)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.AimProvider:
+		oo, _ := e.ObjectOld.(*v1alpha1.AimProvider)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.CatalogKnowledge:
+		oo, _ := e.ObjectOld.(*v1alpha1.CatalogKnowledge)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.CatalogAgent:
+		oo, _ := e.ObjectOld.(*v1alpha1.CatalogAgent)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.CatalogSkill:
+		oo, _ := e.ObjectOld.(*v1alpha1.CatalogSkill)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.AiWorkspace:
+		oo, _ := e.ObjectOld.(*v1alpha1.AiWorkspace)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.Guardrail:
+		oo, _ := e.ObjectOld.(*v1alpha1.Guardrail)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.ApprovalRule:
+		oo, _ := e.ObjectOld.(*v1alpha1.ApprovalRule)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.AimDashboard:
+		oo, _ := e.ObjectOld.(*v1alpha1.AimDashboard)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.LlmProxyCatalog:
+		oo, _ := e.ObjectOld.(*v1alpha1.LlmProxyCatalog)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.AimAccessLink:
+		oo, _ := e.ObjectOld.(*v1alpha1.AimAccessLink)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.AMDomainUser:
+		oo, _ := e.ObjectOld.(*v1alpha1.AMDomainUser)
+		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
+	case *v1alpha1.AMProtectedResource:
+		oo, _ := e.ObjectOld.(*v1alpha1.AMProtectedResource)
 		return hash.Calculate(&no.Spec) != hash.Calculate(&oo.Spec)
 	default:
 		return false

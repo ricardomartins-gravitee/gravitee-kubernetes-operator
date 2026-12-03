@@ -15,10 +15,16 @@
 package service
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gravitee-io/gravitee-kubernetes-operator/internal/apim/client"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/internal/apim/model"
+	gerrors "github.com/gravitee-io/gravitee-kubernetes-operator/internal/errors"
 )
 
 // authzPoliciesPath is the authz module's policies collection under the automation environment
@@ -35,6 +41,53 @@ func NewAuthzPolicies(client *client.Client) *AuthzPolicies {
 
 func (svc *AuthzPolicies) CreateOrUpdate(dto model.AuthzPolicyDTO) (*model.AuthzPolicyState, error) {
 	return svc.createOrUpdate(dto, false)
+}
+
+// SyncAccessManagement starts the principal sync the Entities page uses and waits for it to finish.
+// A sync that is already running is waited for, then started once more.
+func (svc *AuthzPolicies) SyncAccessManagement(ctx context.Context) error {
+	url := svc.GammaAuthzTarget("users/sync").String()
+	for attempt := 0; attempt < 2; attempt++ {
+		err := svc.HTTP.Post(url, map[string]any{}, nil)
+		started := err == nil
+		if err != nil {
+			var server gerrors.ServerError
+			if !errors.As(err, &server) || server.StatusCode != http.StatusConflict {
+				return err
+			}
+		}
+		if err := svc.waitForSync(ctx); err != nil {
+			return err
+		}
+		if started {
+			return nil
+		}
+	}
+	return nil
+}
+
+func (svc *AuthzPolicies) waitForSync(ctx context.Context) error {
+	url := svc.GammaAuthzTarget("users/sync").String()
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		status := map[string]any{}
+		if err := svc.HTTP.Get(url, &status); err != nil {
+			return err
+		}
+		switch text(status["status"]) {
+		case "SUCCESS", "":
+			return nil
+		case "ERROR", "TIMEOUT":
+			return fmt.Errorf("the sync of Access Management ended as %s: %s", text(status["status"]), text(status["error"]))
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("the sync of Access Management did not finish")
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		time.Sleep(time.Second)
+	}
 }
 
 func (svc *AuthzPolicies) DryRunCreateOrUpdate(dto model.AuthzPolicyDTO) (*model.AuthzPolicyState, error) {

@@ -1,0 +1,19 @@
+apiVersion: gravitee.io/v1alpha1
+kind: AimProvider
+metadata:
+  name: ollama
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  name: Ollama
+  slug: ollama
+  connection:
+    type: openai
+    targetUri: http://ollama:11434
+  credentialRef:
+    name: ollama
+    namespace: default
+  models:
+    - name: gemma4:12b
+      taskType: chat

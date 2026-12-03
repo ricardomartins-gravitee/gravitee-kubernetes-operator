@@ -49,24 +49,39 @@ import (
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/gateway-api/httproute"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/gateway-api/kafkaroute"
 
+	aimaccesslinkAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/aimaccesslink"
+	aimdashboardAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/aimdashboard"
+	aimproviderAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/aimprovider"
+	aiworkspaceAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/aiworkspace"
 	amappAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amapplication"
 	amcertAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amcertificate"
 	amcsAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amclientsecret"
 	amctxAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amctx"
+	amdomainuserAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amdomainuser"
 	amidpAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amidentityprovider"
+	amprotectedresourceAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amprotectedresource"
 	amrepAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amreporter"
 	amsdAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/amsecuritydomain"
 	v2Admission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/api/v2"
 	v4Admission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/api/v4"
 	appAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/application"
+	approvalruleAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/approvalrule"
 	authzEntityAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/authzentity"
 	authzPdpAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/authzpdp"
 	authzPolicyAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/authzpolicy"
 	authzSchemaAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/authzschema"
+	catalogagentAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogagent"
+	catalogcredentialAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogcredential"
+	catalogknowledgeAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogknowledge"
 	catalogMcpServerAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogmcpserver"
+	catalogmodelAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogmodel"
+	catalogModelSourceAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogmodelsource"
+	catalogskillAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/catalogskill"
 	dictAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/dictionary"
 	documentationAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/docs"
 	groupAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/group"
+	guardrailAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/guardrail"
+	llmproxycatalogAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/llmproxycatalog"
 	mcpProxyAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/mcpproxy"
 	mctxAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/mctx"
 	spgAdmission "github.com/gravitee-io/gravitee-kubernetes-operator/internal/admission/policygroups"
@@ -90,15 +105,30 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/yaml"
 
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/aimaccesslink"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/aimdashboard"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/aimprovider"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/aiworkspace"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/amdomainuser"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/amprotectedresource"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/application"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/approvalrule"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/authzentity"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/authzpdp"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/authzpolicy"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/authzschema"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogagent"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogcredential"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogknowledge"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogmcpserver"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogmodel"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogmodelsource"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/catalogskill"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/dictionary"
 	documentation "github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/docs"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/group"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/guardrail"
+	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/llmproxycatalog"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/mcpproxy"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/portal"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/controllers/apim/portallink"
@@ -446,6 +476,156 @@ func registerAPIMAutomationAPIControllers(mgr manager.Manager) {
 		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogMcpServerList{}),
 	}).SetupWithManager(mgr); err != nil {
 		log.Global.Error(err, "Unable to create controller for catalog mcp servers")
+		os.Exit(1)
+	}
+
+	if err := (&catalogmodelsource.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("catalogmodelsource-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogModelSourceList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for catalog model sources")
+		os.Exit(1)
+	}
+
+	if err := (&catalogmodel.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("catalogmodel-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogModelList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for catalog models")
+		os.Exit(1)
+	}
+
+	if err := (&catalogcredential.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("catalogcredential-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogCredentialList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for catalog credentials")
+		os.Exit(1)
+	}
+
+	if err := (&aimprovider.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("aimprovider-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.AimProviderList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for AI providers")
+		os.Exit(1)
+	}
+
+	if err := (&catalogknowledge.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("catalogknowledge-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogKnowledgeList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for knowledge documents")
+		os.Exit(1)
+	}
+
+	if err := (&catalogagent.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("catalogagent-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogAgentList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for catalog agents")
+		os.Exit(1)
+	}
+
+	if err := (&catalogskill.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("catalogskill-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.CatalogSkillList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for catalog skills")
+		os.Exit(1)
+	}
+
+	if err := (&aiworkspace.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("aiworkspace-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.AiWorkspaceList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for AI workspaces")
+		os.Exit(1)
+	}
+
+	if err := (&guardrail.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("guardrail-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.GuardrailList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for guardrails")
+		os.Exit(1)
+	}
+
+	if err := (&approvalrule.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("approvalrule-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.ApprovalRuleList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for approval rules")
+		os.Exit(1)
+	}
+
+	if err := (&aimdashboard.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("aimdashboard-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.AimDashboardList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for AI dashboards")
+		os.Exit(1)
+	}
+
+	if err := (&llmproxycatalog.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("llmproxycatalog-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.LlmProxyCatalogList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for LLM proxy catalogs")
+		os.Exit(1)
+	}
+
+	if err := (&aimaccesslink.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("aimaccesslink-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.AimAccessLinkList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for AM access links")
+		os.Exit(1)
+	}
+
+	if err := (&amdomainuser.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("amdomainuser-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.AMDomainUserList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for AM domain users")
+		os.Exit(1)
+	}
+
+	if err := (&amprotectedresource.Reconciler{
+		Scheme:   mgr.GetScheme(),
+		Client:   mgr.GetClient(),
+		Recorder: mgr.GetEventRecorderFor("amprotectedresource-controller"),
+		Watcher:  watch.New(context.Background(), k8s.GetClient(), &v1alpha1.AMProtectedResourceList{}),
+	}).SetupWithManager(mgr); err != nil {
+		log.Global.Error(err, "Unable to create controller for AM protected resources")
 		os.Exit(1)
 	}
 
@@ -814,6 +994,64 @@ func setupAdmissionWebhooks(mgr manager.Manager) error {
 	}
 
 	if err := (catalogMcpServerAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+	if err := (catalogModelSourceAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+	if err := (catalogmodelAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (catalogcredentialAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (aimproviderAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (catalogknowledgeAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (catalogagentAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (catalogskillAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (aiworkspaceAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (guardrailAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (approvalruleAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (aimdashboardAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (llmproxycatalogAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (aimaccesslinkAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (amdomainuserAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
+		return err
+	}
+
+	if err := (amprotectedresourceAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {
 		return err
 	}
 	if err := (mcpProxyAdmission.AdmissionCtrl{}).SetupWithManager(mgr); err != nil {

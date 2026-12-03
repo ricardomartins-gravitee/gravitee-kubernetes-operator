@@ -81,6 +81,9 @@ spec:
                   required:
                     - name
                   type: object
+                humanApproval:
+                  description: Turns the human-approval switch in Agent Management after the proxy exists.
+                  type: boolean
                 description:
                   type: string
                 entityId:
@@ -772,6 +775,11 @@ spec:
                   required:
                     - tools
                   type: object
+                supportedProtocolVersions:
+                  description: Protocol versions written to Agent Management after the proxy exists.
+                  items:
+                    type: string
+                  type: array
               required:
                 - contextPath
                 - entityId

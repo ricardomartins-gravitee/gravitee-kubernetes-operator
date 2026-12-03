@@ -17,6 +17,7 @@ package internal
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/gravitee-io/gravitee-kubernetes-operator/api/model/refs"
 	"github.com/gravitee-io/gravitee-kubernetes-operator/api/v1alpha1"
@@ -38,6 +39,12 @@ func CreateOrUpdate(ctx context.Context, policy *v1alpha1.AuthzPolicy) error {
 	apimClient, err := apim.FromContextRef(ctx, policy.ContextRef(), policy.GetNamespace())
 	if err != nil {
 		return err
+	}
+
+	if strings.Contains(policy.Spec.PolicyText, "<agent:") {
+		if err := apimClient.AuthzPolicies.SyncAccessManagement(ctx); err != nil {
+			return err
+		}
 	}
 
 	state, err := apimClient.AuthzPolicies.CreateOrUpdate(model.ToAuthzPolicyDTO(policy))

@@ -1,0 +1,19 @@
+apiVersion: gravitee.io/v1alpha1
+kind: CatalogAgent
+metadata:
+  name: desk-copilot
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  entityId: desk-copilot
+  manualSource: manual
+  definition:
+    name: Desk copilot
+    description: Books a room and answers loyalty questions
+  riskClassification: limited
+  identity:
+    clientId: desk-copilot
+    domainRef:
+      name: acme-hotels
+      namespace: default

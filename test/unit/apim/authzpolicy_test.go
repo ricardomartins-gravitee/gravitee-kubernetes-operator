@@ -111,6 +111,14 @@ var _ = Describe("Authz policy", func() {
 			Expect(model.ToAuthzPolicyDTO(newAuthzPolicy()).PolicyText).To(Equal(hotelBookingReadText))
 		})
 
+		It("replaces an agent client placeholder with the principal id", func() {
+			policy := newAuthzPolicy()
+			policy.Spec.PolicyText = `context.agent == AgentIdentity::"<agent:acme-hotels-booking-desk>"`
+			Expect(model.ToAuthzPolicyDTO(policy).PolicyText).To(Equal(
+				`context.agent == AgentIdentity::"49f4d585-b388-30eb-aa82-3cd9b3863aef"`,
+			))
+		})
+
 		It("never sends policyStatus, which the platform owns", func() {
 			raw, err := json.Marshal(model.ToAuthzPolicyDTO(newAuthzPolicy()))
 			Expect(err).ToNot(HaveOccurred())

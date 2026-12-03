@@ -1,0 +1,17 @@
+apiVersion: gravitee.io/v1alpha1
+kind: Guardrail
+metadata:
+  name: no-secrets
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  name: No secrets
+  phase: REQUEST
+  policies:
+    - name: redact
+      policy: redact-secrets
+      enabled: true
+  proxyRefs:
+    - name: llm-gateway
+      namespace: default

@@ -1,0 +1,16 @@
+apiVersion: gravitee.io/v1alpha1
+kind: CatalogSkill
+metadata:
+  name: book-a-room
+spec:
+  contextRef:
+    name: dev-ctx
+    namespace: default
+  name: book-a-room
+  files:
+    SKILL.md: |
+      ---
+      name: book-a-room
+      description: Books a room at ACME Hotels
+      ---
+      Ask which dates the guest wants.
