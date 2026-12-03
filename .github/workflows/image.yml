@@ -67,32 +67,46 @@ jobs:
           mkdir -p "$dest"
           helm package helm/gko --destination "$dest" --version "$base"
           helm package helm/gko --destination "$dest" --version "$immutable"
-          # GHCR keeps an OCI tag until that version is deleted. 4.15.0-rc is the
-          # version in the install command, so replace it on every master push.
-          # The numbered version is left in place.
+          # GHCR will not overwrite an OCI tag. Delete the install version first
+          # when the API allows it, and keep the copy already published when it
+          # does not. Each run also pushes a numbered prerelease.
           delete_version() {
             version="$1"
             for api in "/users/${owner}/packages/container/gko/versions" "/orgs/${owner}/packages/container/gko/versions"; do
-              ids=$(gh api --paginate "$api" \
-                --jq ".[] | select(any(.metadata.container.tags[]?; . == \"${version}\")) | .id" 2>/dev/null || true)
+              body=$(gh api --paginate "$api" 2>/dev/null || true)
+              ids=$(printf '%s' "$body" | jq -r --arg version "$version" '
+                if type == "array" then
+                  .[] | select(any(.metadata.container.tags[]?; . == $version)) | .id
+                else empty end
+              ' 2>/dev/null || true)
               for id in $ids; do
+                case "$id" in
+                  ''|*[!0-9]*) continue ;;
+                esac
                 gh api --method DELETE "${api}/${id}" >/dev/null || true
               done
             done
           }
-          delete_version "$base"
-          pushed=0
-          for _ in 1 2 3 4 5 6; do
-            if helm push "${dest}/gko-${base}.tgz" "oci://ghcr.io/${owner}"; then
-              pushed=1
-              break
+          push_or_keep() {
+            archive="$1"
+            log=$(mktemp)
+            if helm push "$archive" "oci://ghcr.io/${owner}" >"$log" 2>&1; then
+              cat "$log"
+              rm -f "$log"
+              return 0
             fi
-            sleep 5
-          done
-          test "$pushed" = 1
-          helm push "${dest}/gko-${immutable}.tgz" "oci://ghcr.io/${owner}"
-          gh api --method PATCH "/users/${owner}/packages/container/gko" -f visibility=public \
-            || gh api --method PATCH "/orgs/${owner}/packages/container/gko" -f visibility=public
+            cat "$log"
+            if grep -Eqi 'existing|already exists|409' "$log"; then
+              echo "Keeping the chart version already published."
+              rm -f "$log"
+              return 0
+            fi
+            rm -f "$log"
+            return 1
+          }
+          delete_version "$base"
+          push_or_keep "${dest}/gko-${base}.tgz"
+          push_or_keep "${dest}/gko-${immutable}.tgz"
           helm registry logout ghcr.io
           pulled=0
           for _ in 1 2 3 4 5 6; do
