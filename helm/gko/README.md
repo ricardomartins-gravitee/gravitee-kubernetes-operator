@@ -7,7 +7,10 @@ The [Gravitee Kubernetes Operator](https://github.com/ricardomartins-gravitee/gr
 To install the chart with the release name `gko`
 
 ```console
-helm upgrade --install gko oci://ghcr.io/ricardomartins-gravitee/gko --version 4.15.0-rc
+helm upgrade --install gko oci://ghcr.io/ricardomartins-gravitee/gko \
+  --version 4.14.0-rev.0 \
+  --namespace gravitee-system \
+  --create-namespace
 ```
 
 ## Upgrading the Operator
@@ -15,7 +18,9 @@ helm upgrade --install gko oci://ghcr.io/ricardomartins-gravitee/gko --version 4
 With the release name `gko`:
 
 ```console
-helm upgrade --install gko oci://ghcr.io/ricardomartins-gravitee/gko --version 4.15.0-rc
+helm upgrade --install gko oci://ghcr.io/ricardomartins-gravitee/gko \
+  --version 4.14.0-rev.0 \
+  --namespace gravitee-system
 ```
 
 ## Requirements

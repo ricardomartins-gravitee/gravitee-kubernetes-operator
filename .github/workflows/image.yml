@@ -107,6 +107,23 @@ jobs:
           delete_version "$base"
           push_or_keep "${dest}/gko-${base}.tgz"
           push_or_keep "${dest}/gko-${immutable}.tgz"
+          # 4.15.0-rc was published ahead of the upstream chart version. The fork
+          # chart stays on 4.14.0 and adds -rev.N. Drop that tag once the revision
+          # chart is up.
+          for api in "/users/${owner}/packages/container/gko/versions" "/orgs/${owner}/packages/container/gko/versions"; do
+            body=$(gh api --paginate "$api" 2>/dev/null || true)
+            ids=$(printf '%s' "$body" | jq -r '
+              if type == "array" then
+                .[] | select(any(.metadata.container.tags[]?; startswith("4.15.0-rc"))) | .id
+              else empty end
+            ' 2>/dev/null || true)
+            for id in $ids; do
+              case "$id" in
+                ''|*[!0-9]*) continue ;;
+              esac
+              gh api --method DELETE "${api}/${id}" >/dev/null || true
+            done
+          done
           helm registry logout ghcr.io
           mkdir -p /tmp/public
           pulled=0
